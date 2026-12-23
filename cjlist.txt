@@ -1,3 +1,8 @@
+csp_xml_360|✅360┃资源|type: 1|api: https://360zy.com/api.php/provide/vod
+hnzy|✅红牛┃资源|type: 1|api: https://www.hongniuzy2.com/api.php/provide/vod/
+量子影视|✅量子┃影视|type: 0|api: https://cj.lziapi.com/api.php/provide/vod/at/xml/
+非凡影视|✅非凡┃影视|type: 1|api: http://cj.ffzyapi.com//api.php/provide/vod
+索尼资源|✅索尼┃影视|type: 1|api: https://suoniapi.com/api.php/provide/vod/from/snm3u8/
 ds05|🍀都司资源|type: 0|api: http://y.ds05.cn/zyapi.php
 feifan|🍀非凡资源|type: 1|api: http://ffzy5.tv/api.php/provide/vod
 wolong|🍀卧龙资源|type: 1|api: https://wolongzyw.com/api.php/provide/vod
@@ -8,10 +13,8 @@ jisu|🍀极速资源|type: 1|api: https://jszyapi.com/api.php/provide/vod
 tianya|🍀天涯资源|type: 1|api: https://tyyszy.com/api.php/provide/vod
 wujin|🍀无尽资源|type: 1|api: https://api.wujinapi.com/api.php/provide/vod
 modu|🍀魔都资源|type: 1|api: https://www.mdzyapi.com/api.php/provide/vod
-sanliuling|🍀360资源|type: 1|api: https://360zy.com/api.php/provide/vod
 dytt|🍀电影天堂|type: 1|api: http://caiji.dyttzyapi.com/api.php/provide/vod
 ruyi|🍀如意资源|type: 1|api: https://cj.rycjapi.com/api.php/provide/vod
-hongniu|🍀红牛资源|type: 1|api: https://www.hongniuzy2.com/api.php/provide/vod
 guangsu|🍀光速资源|type: 1|api: https://api.guangsuapi.com/api.php/provide/vod
 huya|🍀虎牙资源|type: 1|api: https://www.huyaapi.com/api.php/provide/vod
 xinlang|🍀新浪资源|type: 1|api: http://api.xinlangapi.com/xinlangapi.php/provide/vod
@@ -50,6 +53,8 @@ hongniu3|🍀红牛资源3|type: 1|api: https://www.hongniuzy3.com/api.php/provi
 suonisd|🍀索尼-闪电|type: 1|api: https://xsd.sdzyapi.com/api.php/provide/vod
 说明|⚠️说明|type: 1|api: https://gh-proxy.com/https://raw.githubusercontent.com/lubin776/0/refs/heads/main/tvbox/x/lib/多地址说明.json
 木耳|🪴木耳┃秒播|type: 1|api: https://json02.heimuer.xyz/api.php/provide/vod
+旋风|旋风[EXO]|type: 1|api: http://appimg.ssxmall.cn/api.php/provide/vod/
+海外电影|🌈海外电影(聚)|type: 1|api: https://www.200121.com/api.php/provide/vod/
 小灯塔科学|🌏小灯塔科学|type: 1|api: csp_Bili
 天涯采集|影视 | 天涯|type: 1|api: http://tyyszy.com/api.php/provide/vod
 非凡|影视 | 非凡[直连]|type: 1|api: http://ffzy.tv/api.php/provide/vod/
@@ -87,5 +92,16 @@ feisu|🛰️飞速┃采集|type: 1|api: https://www.feisuzyapi.com/api.php/pro
 可可资源|⛱┃可可┃采集|type: 1|api: https://kekezy1.com/api.php/provide/vod/?ac=list
 虎牙|🐯虎牙采集|type: 1|api: https://www.huyaapi.com/api.php/provide/vod/from/hym3u8
 MV_vod|🎶明星┃MV|type: 1|api: https://mv.wogg.link/mv/vod
+八九影视|🅱️八九影视|type: 1|api: https://88.180189.com/api.php/provide/vod/?ac=list
+影图|🅱️影图资源|type: 1|api: https://cj.vodimg.top/api.php/provide/vod/
+非凡资源2|🅱️非凡影集|type: 1|api: https://api.ffzyapi.com/api.php/provide/vod/from/ffm3u8/
+zy_iKun资源|🅱️iKun资源|type: 1|api: https://ikzy1.com/api.php/provide/vod/
+快车资源8|🅱️快车采集|type: 1|api: https://caiji.kczyapi.com/api.php/provide/vod/
+爱坤|🅱️爱坤影视|type: 1|api: https://ikunzy.net/api.php/provide/vod?
+量子影视2|🅱️量子影院|type: 1|api: https://cj.lzcaiji.com/api.php/provide/vod
+jszy|🅱️极速资源|type: 1|api: https://jszyapi.com/api.php/provide/vod/from/jsm3u8
+极速|️🅱️极速采集|type: 1|api: https://jszyapi.com/api.php/provide/vod/at/json
+sanliuling|🍀360资源|type: 1|api: https://360zy.com/api.php/provide/vod
+hongniu|🍀红牛资源|type: 1|api: https://www.hongniuzy2.com/api.php/provide/vod
 aqyzy|🍀蜜源|type: 1|api: https://iqiyizyapi.com/api.php/provide/vod
 巨量|巨量 • 影视|type: 1|api: https://api.juliang.live/api/provide/vod
