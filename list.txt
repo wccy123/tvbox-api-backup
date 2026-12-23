@@ -4,6 +4,16 @@
 王二小.json|20261223|23.7K|https://9280.kstore.vip/aiwex.json
 X4少儿频道.json|20261223|20.7K|https://0.12yue.de5.net/5/tv少儿.json
 X4菠菜园.json|20261223|42.6K|https://0.12yue.de5.net/5/x4.json
-潇洒.json|20261223|35.7K|https://9877.kstore.space/sun.json
+潇洒.json|20261223|36.0K|https://9877.kstore.space/sun.json
+肥猫.json|20261223|16.3K|http://肥猫.net/tv
+老刘备.json|20261223|80.0K|https://raw.liucn.cc/box/m.json
+小马.json|20261223|30.4K|https://szyyds.cn/tv/x.json
+小盒子单仓.json|20261223|21.2K|http://xhztv.top/xhz
+刺桐娱乐.json|20261223|52.1K|https://www.cttv.vip/ys/json/ctys.json
+高天流云.json|20261223|93.5K|https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json
+拾光多仓.json|20261223|5.2K|http://xmbjm.fh4u.org/dc.txt
+挺好多仓.json|20261223|3.0K|http://ztha.top/TVBox/GYCK.json
+小盒子多仓.json|20261223|4.3K|https://jihulab.com/z-blog/xh2/-/raw/main/t3.json
+ttkx.json|20261223|51.2K|https://raw.githubusercontent.com/tmoom/ttkx/main/t.json
 X4更新专用接口.json|20261112|4.4K|https://0.12yue.de5.net/0/666
 X4菠菜pro.json|20261112|68.5K|https://0.12yue.de5.net/5/x4pro.json

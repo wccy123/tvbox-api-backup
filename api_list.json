@@ -1,9 +1,21 @@
 {
   "API_LIST": [
-  ["X4更新专用接口", "https://0.12yue.de5.net/0/666"],
-    ["X4菠菜pro", "https://0.12yue.de5.net/5/x4pro.json"],
-    ["X4菠菜园", "https://0.12yue.de5.net/5/x4.json"],
-    ["X4少儿频道", "https://0.12yue.de5.net/5/tv少儿.json"]
+    [
+      "X4更新专用接口",
+      "https://0.12yue.de5.net/0/666"
+    ],
+    [
+      "X4菠菜pro",
+      "https://0.12yue.de5.net/5/x4pro.json"
+    ],
+    [
+      "X4菠菜园",
+      "https://0.12yue.de5.net/5/x4.json"
+    ],
+    [
+      "X4少儿频道",
+      "https://0.12yue.de5.net/5/tv少儿.json"
+    ]
   ],
   "API_MIRRORS": {
     "饭太硬": [
@@ -33,6 +45,42 @@
       "https://9877.kstore.space/one.json",
       "https://9877.kstore.space/sun.json",
       "https://9877.kstore.space/ONE/one.json"
+    ],
+    "肥猫": [
+      "https://6296.kstore.vip/facat.json",
+      "http://肥猫.net/tv",
+      "http://肥猫.com/"
+    ],
+    "老刘备": [
+      "https://raw.liucn.cc/box/m.json",
+      "https://liu673cn.github.io/box/m.json",
+      "https://cdn.jsdelivr.net/gh/liu673cn/box@main/m.json"
+    ],
+    "小马": [
+      "https://szyyds.cn/tv/x.json"
+    ],
+    "小盒子单仓": [
+      "http://xhztv.top/xhz"
+    ],
+    "刺桐娱乐": [
+      "https://www.cttv.vip/ys/json/ctys.json"
+    ],
+    "高天流云": [
+      "https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json",
+      "https://gh-proxy.com/https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json"
+    ],
+    "拾光多仓": [
+      "http://xmbjm.fh4u.org/dc.txt",
+      "https://xmbjm.github.io/ck.json"
+    ],
+    "挺好多仓": [
+      "http://ztha.top/TVBox/GYCK.json"
+    ],
+    "小盒子多仓": [
+      "https://jihulab.com/z-blog/xh2/-/raw/main/t3.json"
+    ],
+    "ttkx": [
+      "https://raw.githubusercontent.com/tmoom/ttkx/main/t.json"
     ]
   }
 }
