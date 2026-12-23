@@ -1,0 +1,40 @@
+{
+  "lives": [
+    {
+      "name": "美国",
+      "type": 0,
+      "playerType": 2,
+      "url": "https://iptv-org.github.io/iptv/countries/us.m3u"
+    },
+    {
+      "name": "英国",
+      "type": 0,
+      "playerType": 2,
+      "url": "https://iptv-org.github.io/iptv/countries/uk.m3u"
+    },
+    {
+      "name": "日本",
+      "type": 0,
+      "playerType": 2,
+      "url": "https://iptv-org.github.io/iptv/countries/jp.m3u"
+    },
+    {
+      "name": "韩国",
+      "type": 0,
+      "playerType": 2,
+      "url": "https://iptv-org.github.io/iptv/countries/kr.m3u"
+    },
+    {
+      "name": "新闻",
+      "type": 0,
+      "playerType": 2,
+      "url": "https://iptv-org.github.io/iptv/categories/news.m3u"
+    },
+    {
+      "name": "体育",
+      "type": 0,
+      "playerType": 2,
+      "url": "https://iptv-org.github.io/iptv/categories/sports.m3u"
+    }
+  ]
+}
