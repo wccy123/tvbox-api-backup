@@ -21,7 +21,13 @@ import importlib.util
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LINKS = os.path.join(REPO, "rylinks.txt")
 STATE = os.path.join(REPO, "ry", "_state.json")
-UPSTREAM = "https://raw.githubusercontent.com/lubin776/tvbox-api-backup/main/rylinks.txt"
+FEEDS = [
+    "https://raw.githubusercontent.com/lubin776/tvbox-api-backup/main/rylinks.txt",
+    "https://raw.githubusercontent.com/lubin776/get_tvbox_api/master/rylinks.txt",
+    "https://raw.githubusercontent.com/zhenxinghw-code/tvbox/main/rylinks.txt",
+    "https://raw.githubusercontent.com/zxsla/get_tvbox_api/master/rylinks.txt",
+]
+MAX_NEW_PER_RUN = 5
 FAIL_LIMIT = 3
 
 # 载入下载器模块复用抓取/解析
@@ -89,24 +95,37 @@ def main():
             else:
                 print(f"[dead] {e['name']} 仍不可用，保持停用")
 
-    # 2) 上游新源
-    try:
-        import requests
-        r = requests.get(UPSTREAM, timeout=20)
-        if r.status_code == 200:
+    # 2) 多供血源新源（每轮最多加 MAX_NEW_PER_RUN 个，防灌水）
+    import requests
+    names = {e["name"] for e in entries}
+    added = 0
+    for feed in FEEDS:
+        if added >= MAX_NEW_PER_RUN:
+            break
+        try:
+            r = requests.get(feed, timeout=20)
+            if r.status_code != 200:
+                print(f"[feed] {feed} HTTP {r.status_code}，跳过")
+                continue
             for line in r.text.splitlines():
+                if added >= MAX_NEW_PER_RUN:
+                    break
                 e = parse_line(line)
                 if e and e["url"] not in known:
                     if probe(e["url"]):
+                        if e["name"] in names:
+                            e["name"] = e["name"] + "-" + feed.split("/")[3]
                         e["enabled"] = True
                         entries.append(e)
                         known.add(e["url"])
+                        names.add(e["name"])
                         changed = True
-                        print(f"[new] 上游新源 {e['name']} 验证通过，已加入")
+                        added += 1
+                        print(f"[new] 新源 {e['name']} 验证通过，已加入（来自 {feed.split('/')[3]}）")
                     else:
-                        print(f"[new-skip] 上游新源 {e['name']} 验证失败，不加入")
-    except Exception as ex:
-        print(f"[upstream] 拉取上游列表失败，跳过: {ex}")
+                        print(f"[new-skip] 新源 {e['name']} 验证失败，不加入")
+        except Exception as ex:
+            print(f"[feed] 拉取 {feed} 失败，跳过: {ex}")
 
     if changed:
         write_links(entries, others)
