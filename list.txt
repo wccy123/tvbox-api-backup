@@ -23,5 +23,7 @@ jundie.json|20261223|26.1K|http://home.jundie.top:81/TVBox/yosakoi.json
 mdxgh.json|20261223|29.8K|https://jihulab.com/mdxgh/mdxgh/-/raw/main/md.json
 何诚茶锈.json|20261223|23.0K|https://raw.githubusercontent.com/HeChengChaXiu/tvbox/main/hccx.json
 noimank.json|20261223|21.5K|https://gitlab.com/noimank/tvbox/-/raw/main/tvbox1.json
+南风.json|20261223|47.8K|https://ghproxy.monkeyray.net/raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json
+幸福年年.json|20261223|43.1K|http://150.158.52.248/tgyg/bbm.json
 X4更新专用接口.json|20261112|4.4K|https://0.12yue.de5.net/0/666
 X4菠菜pro.json|20261112|68.5K|https://0.12yue.de5.net/5/x4pro.json

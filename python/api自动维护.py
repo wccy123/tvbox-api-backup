@@ -176,6 +176,8 @@ def main():
 
 
 BRAND = {"肥猫", "王二小", "老刘备", "小马", "饭太硬", "小盒子单仓", "刺桐娱乐"}
+# 用户在自家电视上实测好用的源，钉为 box 首选；死了才切品牌源兜底
+PREFERRED = ["嗷呜"]
 DOMAIN = "https://your-domain.example"
 
 
@@ -209,6 +211,8 @@ def select_box():
         # 品牌源优先：非品牌大包常带 App 白名单检测（如高天流云），
         # 站点再多也可能在电视上不兼容；无品牌源时才轮到它们
         score = sites + lives * 5 + (10000 if name in BRAND else 0)
+        if name in PREFERRED:
+            score += 20000 - PREFERRED.index(name) * 1000
         cands.append({"name": name, "path": path, "sites": sites,
                       "lives": lives, "score": score})
     if not cands:
