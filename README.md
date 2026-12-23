@@ -9,6 +9,24 @@
 | `python/ry自动维护.py` | 本地包（`rylinks.txt` → `ry/*.json`） | 每日 01:00：探活停用源并复活；从 4 家同类仓库的 rylinks 搜新源，验证能下载且为真 JSON 才加入（每轮 ≤5）；部分源失败不报错、成功源照常更新；连续失败 3 天自动停用（包保留最后一份）；同步网页下载面板 `config.json` 的 downloadSources |
 | `python/api自动维护.py` | 点播接口（`api_list.json` → `tvbox/*.json`） | 每日 00:05：探活停用接口并复活；从聚合仓库精选源 + 4 家同类仓库 apilinks 搜新接口加入待实测（每轮 ≤5）；连续失败 3 天自动停用（产物保留） |
 
+## 固定入口与直播聚合（2026-12-23 晚新增）
+
+电视端只填固定地址，源在云端每日自动选优/聚合，地址永不变：
+
+| 入口 | 地址 | 说明 |
+| --- | --- | --- |
+| 点播 | `https://your-domain.example/box.json` | 首选实测好用的嗷呜，死了自动切品牌源（品牌源优先，避开带 App 白名单检测的源）；粘性切换，不频繁跳 |
+| 直播（国内） | `https://your-domain.example/live.json` | 独立按 lives 分组数选优，当前同为嗷呜 |
+| 直播聚合 | `https://your-domain.example/agg.json` | 国内各源 lives 合并去重、频道名归一（CCTV-7=CCTV7）、并发测活剔死线、过滤 IPv6/垃圾分组，再并入 iptv-org 国外精选（新闻/美/英/日/韩/体育）；单入口国内+国外 |
+| 国外直播 | `https://your-domain.example/world.json` | iptv-org 各国完整列表（未测活，死线较多，备用） |
+| 备用多仓 | `https://your-domain.example/multi.json` | 全部新鲜源按评分排序，手动切换用 |
+| 聚合状态页 | `https://your-domain.example/agg.html` | 活线数/分组统计/频道搜索，只读 |
+| 管理面板 | `https://panel.your-domain.example` | CF Worker + KV + 密码（`panel/` 目录）；拉黑频道/分组、置顶分组，保存后次日凌晨聚合生效；聚合任务读 `panel_url.txt` 指向的 /config |
+
+注意：聚合测活在 GitHub Actions 云端（境外）执行，活线判定与本地网络（河南电信）不完全一致；本地手动跑聚合的结果更贴合实际播放。点播不能跨源合并 sites（spider jar 不兼容），只能整源选优，这是 box.json 用选优而非合并的原因。
+
+面板部署走本地 wrangler（`panel/wrangler.toml` 已绑自定义域名 panel.your-domain.example）：本账号 workers.dev 域名被 CF 账号层限制（Error 1101、Workers Builds 被拒），不要改回 workers.dev 地址。面板密码为 Worker Secret `PANEL_PASSWORD`，不在仓库里。
+
 状态文件：`ry/_state.json`、`tvbox/_api_state.json`（失败计数与停用区，勿手改）。
 注意：`apilinks.txt` 不是点播流水线的实际配置（实际读 `api_list.json`），它只作为供血源格式存在。
 
@@ -16,6 +34,8 @@
 
 - 本地包：`ry/_summary.json` 的 time 为当天、success/total 正常
 - 点播接口：`SUMMARY.txt` 日期为当天，`list.txt` 日期列更新
+- 聚合：`agg.html` 更新时间为当天，活线数在千条量级
+
 - Actions 三条工作流均为绿色；黄色仅为插件版本警告时不影响产物
 
 ## 已知保留项

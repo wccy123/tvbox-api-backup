@@ -1,8 +1,19 @@
-# 直播聚合管理面板部署（一次性，约5分钟）
+# 直播聚合管理面板
 
-1. 打开 Cloudflare 控制台 -> Workers 和 Pages -> 创建 -> Worker，名字填 tvbox-panel，部署后点「编辑代码」，全选删除，粘贴本目录 worker.js 全部内容，部署。
-2. 回到该 Worker -> 设置 -> 绑定 -> 添加 KV 命名空间：变量名填 PANEL_KV，新建一个命名空间（如 tvbox-panel-kv）绑定。
-3. 设置 -> 变量和机密 -> 添加机密：名称 PANEL_PASSWORD，值填你自己定的面板密码（不要发给任何人，包括 Muse）。
-4. 打开 Worker 的 workers.dev 地址，就是面板；把地址发给 Muse，Muse 把 /config 地址写入仓库 panel_url.txt，次日聚合开始按面板设置生效。
+线上地址：https://panel.your-domain.example （密码为 Worker Secret `PANEL_PASSWORD`，不在仓库里）
+能改：拉黑频道、拉黑分组、置顶分组顺序。保存后次日凌晨聚合任务读取 /config 生效，不是实时。
 
-面板能改：拉黑频道、拉黑分组、置顶分组顺序。改完次日凌晨生效，不是实时。
+## 部署（本地 wrangler）
+
+本账号 workers.dev 域名被 CF 账号层限制（Error 1101、Workers Builds 被拒），面板必须绑自定义域名，
+`wrangler.toml` 已配置 `panel.your-domain.example` 和 KV 绑定 `PANEL_KV`，不要改回 workers.dev。
+
+```
+cd panel
+npm install wrangler --include=optional --registry=https://registry.npmmirror.com
+npx wrangler login   # 首次，浏览器授权
+npx wrangler deploy
+```
+
+桌面 `面板部署.bat` 即以上流程。重设密码：`npx wrangler secret put PANEL_PASSWORD`。
+KV 命名空间 tvbox-panel-kv 已创建，id 写在 wrangler.toml 里。
