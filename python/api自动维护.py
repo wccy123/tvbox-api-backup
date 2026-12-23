@@ -299,10 +299,6 @@ def aggregate_live():
                     and "127.0.0.1" not in url and url not in seen_url):
                 seen_url.add(url)
                 playlists.append((name, url))
-    for label, p in [("美国", "countries/us"), ("英国", "countries/uk"),
-                     ("日本", "countries/jp"), ("韩国", "countries/kr"),
-                     ("新闻", "categories/news"), ("体育", "categories/sports")]:
-        playlists.append((label, f"https://iptv-org.github.io/iptv/{p}.m3u"))
 
     channels = []          # (group, name, url)
     seen_pair = set()
@@ -339,18 +335,38 @@ def aggregate_live():
         if entries:
             ok_lists += 1
         for group, name, u in entries:
+            name = re.sub(r'\s+', '', name or '')
+            name = re.sub(r'(?i)CCTV[-_]?(\d+)', r'CCTV\1', name)
             if not name or (name, u) in seen_pair:
                 continue
-            if per_name.get(name, 0) >= 5:   # 同名台最多 5 条线路
+            if per_name.get(name, 0) >= 3:   # 同名台最多 3 条线路
                 continue
             seen_pair.add((name, u))
             per_name[name] = per_name.get(name, 0) + 1
             channels.append((group, name, u))
-            if len(channels) >= 10000:
+            if len(channels) >= 4000:
                 break
-        if len(channels) >= 10000:
+        if len(channels) >= 4000:
             break
 
+
+    # 并发测活：只保留能连上的线路（国外测活对国内台有误杀，
+    # 故超时放宽、只剔明确失败；本地与云端结果可能略有差异）
+    from concurrent.futures import ThreadPoolExecutor
+    def alive(ch):
+        group, name, u = ch
+        try:
+            req = urllib.request.Request(u, headers={
+                "User-Agent": "okhttp/3.15", "Range": "bytes=0-1023"})
+            with urllib.request.urlopen(req, timeout=4, context=ctx) as r:
+                return r.status in (200, 206)
+        except Exception:
+            return False
+    with ThreadPoolExecutor(max_workers=32) as ex:
+        flags = list(ex.map(alive, channels))
+    before = len(channels)
+    channels = [c for c, f in zip(channels, flags) if f]
+    print(f"[agg] 测活 {before} -> {len(channels)} 条存活")
     if len(channels) < 100:
         print(f"[agg] 聚合频道过少({len(channels)})，保留旧清单")
         return
@@ -363,6 +379,29 @@ def aggregate_live():
     save_json(os.path.join(REPO, "agg.json"),
               {"lives": [{"name": "聚合直播", "type": 0, "playerType": 2,
                           "url": f"{DOMAIN}/live_agg.m3u"}]})
+
+    # 管理/状态页（静态，CF 托管）：统计 + 频道搜索，无控制功能
+    import collections
+    from datetime import datetime, timezone, timedelta
+    groups = collections.Counter(g for g, n, u in channels)
+    names = sorted({n for g, n, u in channels})
+    now = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
+    rows = "".join(f"<tr><td>{g}</td><td>{c}</td></tr>" for g, c in groups.most_common(30))
+    html = ("<!DOCTYPE html><html lang=zh><head><meta charset=utf-8>"
+            "<meta name=viewport content='width=device-width,initial-scale=1'>"
+            "<title>直播聚合状态</title><style>body{font-family:sans-serif;margin:20px}"
+            "table{border-collapse:collapse}td{border:1px solid #ccc;padding:4px 10px}"
+            "input{font-size:16px;padding:6px;width:90%}</style></head><body>"
+            f"<h2>直播聚合状态</h2><p>更新：{now}（北京时间）<br>"
+            f"存活线路：{len(channels)} 条 / 频道：{len(names)} 个 / 分组：{len(groups)} 个<br>"
+            "入口：agg.json（聚合）· live.json（嗷呜）· world.json（国外）· box.json（点播）</p>"
+            f"<h3>主要分组</h3><table>{rows}</table>"
+            "<h3>频道搜索</h3><input id=q placeholder='输入频道名' oninput='f()'>"
+            "<div id=r></div><script>const N=" + json.dumps(names, ensure_ascii=False) +
+            ";function f(){const q=document.getElementById('q').value;"
+            "document.getElementById('r').innerHTML=N.filter(n=>n.includes(q)).slice(0,200).join('<br>')}"
+            "</script></body></html>")
+    io.open(os.path.join(REPO, "agg.html"), "w", encoding="utf-8").write(html)
     print(f"[agg] 直播聚合 {ok_lists} 份清单 -> {len(channels)} 条频道线路")
 
 
