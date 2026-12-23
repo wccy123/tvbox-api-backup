@@ -172,6 +172,10 @@ def main():
         select_box()
     except Exception as ex:
         print(f"[box] 固定入口生成失败，跳过: {ex}")
+    try:
+        aggregate_live()
+    except Exception as ex:
+        print(f"[agg] 直播聚合失败，跳过: {ex}")
     sys.exit(rc)
 
 
@@ -255,6 +259,111 @@ def select_box():
                        "name": c["name"]} for c in cands]}
     save_json(os.path.join(REPO, "multi.json"), multi)
     print(f"[box] 多仓清单 {len(cands)} 个源")
+
+
+def aggregate_live():
+    """直播聚合：合并各源直播清单(m3u/txt)+国外清单，去重后生成
+    live_agg.m3u 与入口 agg.json。电视直连源站，无转发；
+    国外测活会误杀国内台，故不做存活过滤，只去重限量。"""
+    import glob
+    import ssl
+    import urllib.request
+    ctx = ssl._create_unverified_context()
+
+    def fetch(url):
+        req = urllib.request.Request(url, headers={"User-Agent": "okhttp/3.15"})
+        with urllib.request.urlopen(req, timeout=12, context=ctx) as r:
+            return r.read().decode("utf-8", "ignore")
+
+    # 收集清单地址：首选/品牌源排前面，同名台优先保留它们的线路
+    def rank(path):
+        name = os.path.splitext(os.path.basename(path))[0]
+        if name in PREFERRED:
+            return 0
+        if name in BRAND:
+            return 1
+        return 2
+    playlists = []  # (来源名, url)
+    seen_url = set()
+    for path in sorted(glob.glob(os.path.join(REPO, "tvbox", "*.json")), key=rank):
+        name = os.path.splitext(os.path.basename(path))[0]
+        if name.startswith("_"):
+            continue
+        try:
+            data = json.load(io.open(path, encoding="utf-8"))
+        except Exception:
+            continue
+        for live in data.get("lives", []):
+            url = live.get("url", "")
+            if (live.get("type") == 0 and url.startswith("http")
+                    and "127.0.0.1" not in url and url not in seen_url):
+                seen_url.add(url)
+                playlists.append((name, url))
+    for label, p in [("美国", "countries/us"), ("英国", "countries/uk"),
+                     ("日本", "countries/jp"), ("韩国", "countries/kr"),
+                     ("新闻", "categories/news"), ("体育", "categories/sports")]:
+        playlists.append((label, f"https://iptv-org.github.io/iptv/{p}.m3u"))
+
+    channels = []          # (group, name, url)
+    seen_pair = set()
+    per_name = {}
+    ok_lists = 0
+    for src, url in playlists:
+        try:
+            text = fetch(url)
+        except Exception:
+            continue
+        entries = []
+        if "#EXTM3U" in text[:200] or "#EXTINF" in text:
+            group, name = src, None
+            for line in text.splitlines():
+                line = line.strip()
+                if line.startswith("#EXTINF"):
+                    m = re.search(r'group-title="([^"]*)"', line)
+                    group = (m.group(1).strip() if m and m.group(1).strip() else src)
+                    name = line.rsplit(",", 1)[-1].strip()
+                elif line.startswith("http") and name:
+                    entries.append((group, name, line))
+                    name = None
+        else:  # txt 格式：分组,#genre# / 频道名,url
+            group = src
+            for line in text.splitlines():
+                line = line.strip()
+                if not line or "," not in line:
+                    continue
+                a, b = line.split(",", 1)
+                if b.strip() == "#genre#":
+                    group = a.strip() or src
+                elif b.strip().startswith("http"):
+                    entries.append((group, a.strip(), b.strip()))
+        if entries:
+            ok_lists += 1
+        for group, name, u in entries:
+            if not name or (name, u) in seen_pair:
+                continue
+            if per_name.get(name, 0) >= 5:   # 同名台最多 5 条线路
+                continue
+            seen_pair.add((name, u))
+            per_name[name] = per_name.get(name, 0) + 1
+            channels.append((group, name, u))
+            if len(channels) >= 10000:
+                break
+        if len(channels) >= 10000:
+            break
+
+    if len(channels) < 100:
+        print(f"[agg] 聚合频道过少({len(channels)})，保留旧清单")
+        return
+    out = ["#EXTM3U"]
+    for group, name, u in channels:
+        out.append(f'#EXTINF:-1 group-title="{group}",{name}')
+        out.append(u)
+    io.open(os.path.join(REPO, "live_agg.m3u"), "w",
+            encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
+    save_json(os.path.join(REPO, "agg.json"),
+              {"lives": [{"name": "聚合直播", "type": 0, "playerType": 2,
+                          "url": f"{DOMAIN}/live_agg.m3u"}]})
+    print(f"[agg] 直播聚合 {ok_lists} 份清单 -> {len(channels)} 条频道线路")
 
 
 if __name__ == "__main__":
