@@ -182,7 +182,6 @@ def main():
 BRAND = {"肥猫", "王二小", "老刘备", "小马", "饭太硬", "小盒子单仓", "刺桐娱乐"}
 # 用户在自家电视上实测好用的源，钉为 box 首选；死了才切品牌源兜底
 PREFERRED = ["嗷呜"]
-DOMAIN = "https://your-domain.example"
 
 
 def select_box():
@@ -255,7 +254,7 @@ def select_box():
         box_state["live_groups"] = live_chosen["lives"]
         save_json(box_state_path, box_state)
         print(f"[live] 直播入口 -> {live_chosen['name']}（直播{live_chosen['lives']}组）")
-    multi = {"urls": [{"url": f"{DOMAIN}/tvbox/{quote(c['name'])}.json",
+    multi = {"urls": [{"url": f"tvbox/{quote(c['name'])}.json",
                        "name": c["name"]} for c in cands]}
     save_json(os.path.join(REPO, "multi.json"), multi)
     print(f"[box] 多仓清单 {len(cands)} 个源")
@@ -399,9 +398,12 @@ def aggregate_live():
         channels.extend(kept)
         print(f"[agg] 国外精选 {len(foreign)} -> {len(kept)} 条存活")
 
-    # 管理面板配置（可选）：仓库根 panel_url.txt 写面板 /config 地址后生效
+    # 管理面板配置（可选）：环境变量 PANEL_CONFIG_URL（Actions 机密）优先，
+    # 否则读本地 panel_url.txt（已 gitignore，不进仓库）
     try:
-        purl = io.open(os.path.join(REPO, "panel_url.txt"), encoding="utf-8").read().strip()
+        purl = os.environ.get("PANEL_CONFIG_URL", "").strip()
+        if not purl:
+            purl = io.open(os.path.join(REPO, "panel_url.txt"), encoding="utf-8").read().strip()
         if purl:
             cfg = json.loads(fetch(purl))
             bn = set(cfg.get("blacklist_names", []))
@@ -425,7 +427,7 @@ def aggregate_live():
             encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
     save_json(os.path.join(REPO, "agg.json"),
               {"lives": [{"name": "聚合直播", "type": 0, "playerType": 2,
-                          "url": f"{DOMAIN}/live_agg.m3u"}]})
+                          "url": "live_agg.m3u"}]})
 
     # 管理/状态页（静态，CF 托管）：统计 + 频道搜索，无控制功能
     import collections

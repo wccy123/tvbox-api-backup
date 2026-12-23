@@ -12,13 +12,14 @@ textarea{width:100%;height:110px;font-size:15px}input{font-size:16px;padding:6px
 button{font-size:16px;padding:8px 22px;margin-top:10px}label{display:block;margin-top:16px;font-weight:bold}
 p{color:#555}</style></head><body>
 <h2>直播聚合管理</h2>
-<p>修改后点保存，次日凌晨聚合时生效。状态页：<a href="https://your-domain.example/agg.html">agg.html</a></p>
+<p>修改后点保存，次日凌晨聚合时生效。状态页：<a id="agg" href="#">agg.html</a></p>
 <label>面板密码</label><input id="pw" type="password" style="width:60%">
 <label>拉黑频道（每行一个频道名，精确匹配）</label><textarea id="bn"></textarea>
 <label>拉黑分组（每行一个分组名，包含即拉黑）</label><textarea id="bg"></textarea>
 <label>置顶分组（每行一个，按顺序排在最前）</label><textarea id="pin"></textarea>
 <br><button onclick="save()">保存</button> <span id="msg"></span>
 <script>
+document.getElementById('agg').href='https://'+location.hostname.replace(/^panel\./,'')+'/agg.html';
 fetch('/config').then(r=>r.json()).then(c=>{
   bn.value=(c.blacklist_names||[]).join('\\n');
   bg.value=(c.blacklist_groups||[]).join('\\n');

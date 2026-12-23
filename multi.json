@@ -1,99 +1,99 @@
 {
   "urls": [
     {
-      "url": "https://your-domain.example/tvbox/%E5%97%B7%E5%91%9C.json",
+      "url": "tvbox/%E5%97%B7%E5%91%9C.json",
       "name": "嗷呜"
     },
     {
-      "url": "https://your-domain.example/tvbox/%E8%80%81%E5%88%98%E5%A4%87.json",
+      "url": "tvbox/%E8%80%81%E5%88%98%E5%A4%87.json",
       "name": "老刘备"
     },
     {
-      "url": "https://your-domain.example/tvbox/%E5%88%BA%E6%A1%90%E5%A8%B1%E4%B9%90.json",
+      "url": "tvbox/%E5%88%BA%E6%A1%90%E5%A8%B1%E4%B9%90.json",
       "name": "刺桐娱乐"
     },
     {
-      "url": "https://your-domain.example/tvbox/%E5%B0%8F%E9%A9%AC.json",
+      "url": "tvbox/%E5%B0%8F%E9%A9%AC.json",
       "name": "小马"
     },
     {
-      "url": "https://your-domain.example/tvbox/%E7%8E%8B%E4%BA%8C%E5%B0%8F.json",
+      "url": "tvbox/%E7%8E%8B%E4%BA%8C%E5%B0%8F.json",
       "name": "王二小"
     },
     {
-      "url": "https://your-domain.example/tvbox/%E9%A5%AD%E5%A4%AA%E7%A1%AC.json",
+      "url": "tvbox/%E9%A5%AD%E5%A4%AA%E7%A1%AC.json",
       "name": "饭太硬"
     },
     {
-      "url": "https://your-domain.example/tvbox/%E5%B0%8F%E7%9B%92%E5%AD%90%E5%8D%95%E4%BB%93.json",
+      "url": "tvbox/%E5%B0%8F%E7%9B%92%E5%AD%90%E5%8D%95%E4%BB%93.json",
       "name": "小盒子单仓"
     },
     {
-      "url": "https://your-domain.example/tvbox/%E8%82%A5%E7%8C%AB.json",
+      "url": "tvbox/%E8%82%A5%E7%8C%AB.json",
       "name": "肥猫"
     },
     {
-      "url": "https://your-domain.example/tvbox/%E9%AB%98%E5%A4%A9%E6%B5%81%E4%BA%91.json",
+      "url": "tvbox/%E9%AB%98%E5%A4%A9%E6%B5%81%E4%BA%91.json",
       "name": "高天流云"
     },
     {
-      "url": "https://your-domain.example/tvbox/ttkx.json",
+      "url": "tvbox/ttkx.json",
       "name": "ttkx"
     },
     {
-      "url": "https://your-domain.example/tvbox/%E6%9E%81%E7%AE%80%E5%8D%95%E4%BB%93.json",
+      "url": "tvbox/%E6%9E%81%E7%AE%80%E5%8D%95%E4%BB%93.json",
       "name": "极简单仓"
     },
     {
-      "url": "https://your-domain.example/tvbox/%E5%B9%B8%E7%A6%8F%E5%B9%B4%E5%B9%B4.json",
+      "url": "tvbox/%E5%B9%B8%E7%A6%8F%E5%B9%B4%E5%B9%B4.json",
       "name": "幸福年年"
     },
     {
-      "url": "https://your-domain.example/tvbox/%E6%BD%87%E6%B4%92.json",
+      "url": "tvbox/%E6%BD%87%E6%B4%92.json",
       "name": "潇洒"
     },
     {
-      "url": "https://your-domain.example/tvbox/%E5%B0%8F%E9%B1%BC.json",
+      "url": "tvbox/%E5%B0%8F%E9%B1%BC.json",
       "name": "小鱼"
     },
     {
-      "url": "https://your-domain.example/tvbox/%E6%91%B8%E9%B1%BC.json",
+      "url": "tvbox/%E6%91%B8%E9%B1%BC.json",
       "name": "摸鱼"
     },
     {
-      "url": "https://your-domain.example/tvbox/%E5%8D%97%E9%A3%8E.json",
+      "url": "tvbox/%E5%8D%97%E9%A3%8E.json",
       "name": "南风"
     },
     {
-      "url": "https://your-domain.example/tvbox/tmoom_xh.json",
+      "url": "tvbox/tmoom_xh.json",
       "name": "tmoom_xh"
     },
     {
-      "url": "https://your-domain.example/tvbox/mdxgh.json",
+      "url": "tvbox/mdxgh.json",
       "name": "mdxgh"
     },
     {
-      "url": "https://your-domain.example/tvbox/noimank.json",
+      "url": "tvbox/noimank.json",
       "name": "noimank"
     },
     {
-      "url": "https://your-domain.example/tvbox/%E4%BD%95%E8%AF%9A%E8%8C%B6%E9%94%88.json",
+      "url": "tvbox/%E4%BD%95%E8%AF%9A%E8%8C%B6%E9%94%88.json",
       "name": "何诚茶锈"
     },
     {
-      "url": "https://your-domain.example/tvbox/X4%E8%8F%A0%E8%8F%9C%E5%9B%AD.json",
+      "url": "tvbox/X4%E8%8F%A0%E8%8F%9C%E5%9B%AD.json",
       "name": "X4菠菜园"
     },
     {
-      "url": "https://your-domain.example/tvbox/jundie.json",
+      "url": "tvbox/jundie.json",
       "name": "jundie"
     },
     {
-      "url": "https://your-domain.example/tvbox/jigedos.json",
+      "url": "tvbox/jigedos.json",
       "name": "jigedos"
     },
     {
-      "url": "https://your-domain.example/tvbox/X4%E5%B0%91%E5%84%BF%E9%A2%91%E9%81%93.json",
+      "url": "tvbox/X4%E5%B0%91%E5%84%BF%E9%A2%91%E9%81%93.json",
       "name": "X4少儿频道"
     }
   ]

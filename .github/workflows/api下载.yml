@@ -51,6 +51,7 @@ jobs:
           # 接口并发数与整轮预算（秒）；到预算即收工，失败接口保留上次产物
           VOD_WORKERS: "6"
           VOD_BUDGET: "1200"
+          PANEL_CONFIG_URL: ${{ secrets.PANEL_CONFIG_URL }}
 
       - name: 提交产物
         if: always()

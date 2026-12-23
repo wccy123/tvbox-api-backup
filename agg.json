@@ -4,7 +4,7 @@
       "name": "聚合直播",
       "type": 0,
       "playerType": 2,
-      "url": "https://your-domain.example/live_agg.m3u"
+      "url": "live_agg.m3u"
     }
   ]
 }

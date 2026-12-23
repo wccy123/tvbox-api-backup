@@ -1,7 +1,8 @@
 name = "tvbox-panel"
 main = "worker.js"
 compatibility_date = "2025-01-01"
-routes = [{ pattern = "panel.your-domain.example", custom_domain = true }]
+# 自定义域名路由写在本地 wrangler.local.toml（已 gitignore，不进仓库），
+# 部署时用 npx wrangler deploy --config wrangler.local.toml
 
 [[kv_namespaces]]
 binding = "PANEL_KV"

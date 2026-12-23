@@ -7,3 +7,5 @@ __pycache__/
 panel/node_modules/
 panel/package.json
 panel/package-lock.json
+panel_url.txt
+panel/wrangler.local.toml
