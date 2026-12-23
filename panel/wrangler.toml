@@ -1,6 +1,7 @@
 name = "tvbox-panel"
 main = "worker.js"
 compatibility_date = "2025-01-01"
+routes = [{ pattern = "panel.your-domain.example", custom_domain = true }]
 
 [[kv_namespaces]]
 binding = "PANEL_KV"

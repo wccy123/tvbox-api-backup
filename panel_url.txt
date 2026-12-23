@@ -1,1 +1,1 @@
-https://tvbox-panel.your-account.workers.dev/config
+https://panel.your-domain.example/config
