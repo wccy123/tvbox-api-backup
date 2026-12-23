@@ -4,3 +4,6 @@ data/
 __pycache__/
 
 
+panel/node_modules/
+panel/package.json
+panel/package-lock.json
