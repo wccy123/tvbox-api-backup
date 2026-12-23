@@ -452,26 +452,26 @@ def main():
         results.append({"name": use_name or host, "url": url, "file": os.path.join(out_dir, fname), "ok": ok})
 
     ok_n = sum(1 for r in results if r["ok"])
-    print("\n" + "=" * 50)
-    print(f"summary: {ok_n}/{len(results)}")
-    for r in results:
-        tag = "ok" if r["ok"] else "--"
-        extra = os.path.basename(r["file"]) if r["ok"] else r.get("error", "")
-        print(f"  {tag} {r['name'] or r['url']}  {extra}")
-    print("=" * 50)
+print("\n" + "=" * 50)
+print(f"summary: {ok_n}/{len(results)}")
+for r in results:
+    tag = "ok" if r["ok"] else "--"
+    extra = os.path.basename(r["file"]) if r["ok"] else r.get("error", "")
+    print(f"  {tag} {r['name'] or r['url']}  {extra}")
+print("=" * 50)
 
-    summary_path = os.path.join(out_dir, "_summary.json")
-    try:
-        with open(summary_path, "w", encoding="utf-8") as f:
-            json.dump({
-                "time": time.strftime("%Y-%m-%d %H:%M:%S"),
-                "output_dir": os.path.abspath(out_dir),
-                "total": len(results), "success": ok_n, "items": results,
-            }, f, ensure_ascii=False, indent=2)
-    except Exception:
-        pass
+summary_path = os.path.join(out_dir, "_summary.json")
+try:
+    with open(summary_path, "w", encoding="utf-8") as f:
+        json.dump({
+            "time": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "output_dir": os.path.abspath(out_dir),
+            "total": len(results), "success": ok_n, "items": results,
+        }, f, ensure_ascii=False, indent=2)
+except Exception:
+    pass
 
-    if ok_n < len(results):
+if ok_n < len(results):
     print(f"::warning::{len(results) - ok_n} 个源失败，其余已更新")
 sys.exit(0 if ok_n > 0 else 2)
 
@@ -483,4 +483,4 @@ if __name__ == "__main__":
             urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
         except Exception:
             pass
-    main()
+        main()
