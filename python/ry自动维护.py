@@ -164,6 +164,31 @@ def main():
         json.dumps(state, ensure_ascii=False, indent=2))
     if changed2:
         write_links(entries, others)
+
+    # 5) 同步网页下载面板 config.json downloadSources（只列启用中的源）
+    try:
+        cfg_path = os.path.join(REPO, "config.json")
+        cfg = json.load(io.open(cfg_path, encoding="utf-8"))
+        old = {d.get("url"): d for d in cfg.get("downloadSources", [])}
+        new_sources = []
+        for e in entries:
+            if not e["enabled"]:
+                continue
+            url = f"ry/{e['name']}.json"
+            prev = old.get(url, {})
+            new_sources.append({
+                "name": prev.get("name", e["name"]),
+                "url": url,
+                "icon": prev.get("icon", "📦"),
+                "description": prev.get("description", ""),
+            })
+        if new_sources != cfg.get("downloadSources"):
+            cfg["downloadSources"] = new_sources
+            io.open(cfg_path, "w", encoding="utf-8", newline="\n").write(
+                json.dumps(cfg, ensure_ascii=False, indent=2) + "\n")
+            print(f"[panel] 下载面板已同步：{len(new_sources)} 个源")
+    except Exception as ex:
+        print(f"[panel] 同步下载面板失败，跳过: {ex}")
     sys.exit(rc)
 
 
