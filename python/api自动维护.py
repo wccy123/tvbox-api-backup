@@ -229,6 +229,28 @@ def select_box():
                                "sites": chosen["sites"], "lives": chosen["lives"],
                                "score": chosen["score"], "date": today})
     print(f"[box] 固定入口 -> {chosen['name']}（点播{chosen['sites']} 直播{chosen['lives']}）")
+
+    # 直播固定入口 live.json：按直播组数选，首选/品牌优先，与点播独立切换
+    live_cands = [c for c in cands if c["lives"] >= 1]
+    if live_cands:
+        def live_score(c):
+            s = c["lives"] * 10 + (10000 if c["name"] in BRAND else 0)
+            if c["name"] in PREFERRED:
+                s += 20000 - PREFERRED.index(c["name"]) * 1000
+            return s
+        live_cands.sort(key=lambda c: -live_score(c))
+        live_best = live_cands[0]
+        live_current = next((c for c in live_cands
+                             if c["name"] == box_state.get("live_current")), None)
+        live_chosen = (live_current if live_current
+                       and live_score(live_current) >= 0.6 * live_score(live_best)
+                       else live_best)
+        shutil.copyfile(live_chosen["path"], os.path.join(REPO, "live.json"))
+        box_state = load_json(box_state_path, {})
+        box_state["live_current"] = live_chosen["name"]
+        box_state["live_groups"] = live_chosen["lives"]
+        save_json(box_state_path, box_state)
+        print(f"[live] 直播入口 -> {live_chosen['name']}（直播{live_chosen['lives']}组）")
     multi = {"urls": [{"url": f"{DOMAIN}/tvbox/{quote(c['name'])}.json",
                        "name": c["name"]} for c in cands]}
     save_json(os.path.join(REPO, "multi.json"), multi)
