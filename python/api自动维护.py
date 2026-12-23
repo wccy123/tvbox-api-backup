@@ -206,7 +206,9 @@ def select_box():
         lives = len(data.get("lives", []))
         if sites < 20 or not data.get("spider"):
             continue
-        score = sites + lives * 5 + (30 if name in BRAND else 0)
+        # 品牌源优先：非品牌大包常带 App 白名单检测（如高天流云），
+        # 站点再多也可能在电视上不兼容；无品牌源时才轮到它们
+        score = sites + lives * 5 + (10000 if name in BRAND else 0)
         cands.append({"name": name, "path": path, "sites": sites,
                       "lives": lives, "score": score})
     if not cands:

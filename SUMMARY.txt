@@ -1,4 +1,4 @@
-TVBox 接口抓取报告  20261223_164100
+TVBox 接口抓取报告  20261223_164747
 ==============================================================
 
 [X4更新专用接口] 
@@ -21,10 +21,10 @@ TVBox 接口抓取报告  20261223_164100
   文件: tvbox\X4少儿频道.json
   成功URL: https://0.12yue.de5.net/5/tv少儿.json
 
-[饭太硬] 
-  状态: FAILED
-  文件: None
-  成功URL: 
+[饭太硬] okhttp/3.15
+  状态: JSON
+  文件: tvbox\饭太硬.json
+  成功URL: http://www.饭太硬.art/tv
 
 [王二小] okhttp/3.15
   状态: JSON
@@ -120,4 +120,29 @@ TVBox 接口抓取报告  20261223_164100
   状态: JSON
   文件: tvbox\极简单仓.json
   成功URL: https://jihulab.com/tvbox4431737/tvbox/-/raw/main/tv.json
+
+[mdxgh] okhttp/3.15
+  状态: JSON
+  文件: tvbox\mdxgh.json
+  成功URL: https://jihulab.com/mdxgh/mdxgh/-/raw/main/md.json
+
+[何诚茶锈] okhttp/3.15
+  状态: JSON
+  文件: tvbox\何诚茶锈.json
+  成功URL: https://raw.githubusercontent.com/HeChengChaXiu/tvbox/main/hccx.json
+
+[noimank] okhttp/3.15
+  状态: JSON
+  文件: tvbox\noimank.json
+  成功URL: https://gitlab.com/noimank/tvbox/-/raw/main/tvbox1.json
+
+[更新专用接口] 
+  状态: FAILED
+  文件: None
+  成功URL: 
+
+[菠菜pro] 
+  状态: FAILED
+  文件: None
+  成功URL: 
 
