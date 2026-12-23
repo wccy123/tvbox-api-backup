@@ -337,6 +337,10 @@ def aggregate_live():
         for group, name, u in entries:
             name = re.sub(r'\s+', '', name or '')
             name = re.sub(r'(?i)CCTV[-_]?(\d+)', r'CCTV\1', name)
+
+            if any(k in group for k in ("IPV6", "IPv6", "car", "zonghe",
+                    "原创", "一起看", "春晚", "列表更新", "轮播")):
+                continue
             if not name or (name, u) in seen_pair:
                 continue
             if per_name.get(name, 0) >= 3:   # 同名台最多 3 条线路
@@ -367,6 +371,33 @@ def aggregate_live():
     before = len(channels)
     channels = [c for c, f in zip(channels, flags) if f]
     print(f"[agg] 测活 {before} -> {len(channels)} 条存活")
+
+    # 国外精选并入同一入口（一个链接看全部）：每组取前100测活
+    foreign = []
+    for label, pth in [("国外-新闻", "categories/news"), ("国外-美国", "countries/us"),
+                       ("国外-英国", "countries/uk"), ("国外-日本", "countries/jp"),
+                       ("国外-韩国", "countries/kr"), ("国外-体育", "categories/sports")]:
+        try:
+            text = fetch(f"https://iptv-org.github.io/iptv/{pth}.m3u")
+        except Exception:
+            continue
+        name, cnt = None, 0
+        for line in text.splitlines():
+            line = line.strip()
+            if line.startswith("#EXTINF"):
+                name = line.rsplit(",", 1)[-1].strip()
+            elif line.startswith("http") and name and cnt < 100:
+                if (name, line) not in seen_pair:
+                    seen_pair.add((name, line))
+                    foreign.append((label, name, line))
+                    cnt += 1
+                name = None
+    if foreign:
+        with ThreadPoolExecutor(max_workers=32) as ex:
+            flags = list(ex.map(alive, foreign))
+        kept = [c for c, f in zip(foreign, flags) if f]
+        channels.extend(kept)
+        print(f"[agg] 国外精选 {len(foreign)} -> {len(kept)} 条存活")
     if len(channels) < 100:
         print(f"[agg] 聚合频道过少({len(channels)})，保留旧清单")
         return
