@@ -398,6 +398,22 @@ def aggregate_live():
         kept = [c for c, f in zip(foreign, flags) if f]
         channels.extend(kept)
         print(f"[agg] 国外精选 {len(foreign)} -> {len(kept)} 条存活")
+
+    # 管理面板配置（可选）：仓库根 panel_url.txt 写面板 /config 地址后生效
+    try:
+        purl = io.open(os.path.join(REPO, "panel_url.txt"), encoding="utf-8").read().strip()
+        if purl:
+            cfg = json.loads(fetch(purl))
+            bn = set(cfg.get("blacklist_names", []))
+            bg = cfg.get("blacklist_groups", [])
+            pin = cfg.get("pinned_groups", [])
+            channels = [c for c in channels if c[1] not in bn
+                        and not any(k in c[0] for k in bg)]
+            if pin:
+                channels.sort(key=lambda c: pin.index(c[0]) if c[0] in pin else 999)
+            print(f"[agg] 面板配置已应用，剩余 {len(channels)} 条")
+    except Exception as ex:
+        print(f"[agg] 面板配置读取跳过: {ex}")
     if len(channels) < 100:
         print(f"[agg] 聚合频道过少({len(channels)})，保留旧清单")
         return
