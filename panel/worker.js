@@ -37,6 +37,11 @@ async function save(){
 
 export default {
   async fetch(req, env) {
+    try { return await handle(req, env); }
+    catch (e) { return new Response(String(e && e.stack || e), {status: 500}); }
+  }
+};
+async function handle(req, env) {
     const url = new URL(req.url);
     if (url.pathname === '/config' && req.method === 'GET') {
       const raw = env.PANEL_KV ? await env.PANEL_KV.get('config') : null;
@@ -55,4 +60,3 @@ export default {
     }
     return new Response(HTML, { headers: { 'content-type': 'text/html;charset=utf-8' } });
   }
-};
