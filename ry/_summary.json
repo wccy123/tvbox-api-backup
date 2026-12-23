@@ -1,43 +1,43 @@
 {
-  "time": "2026-12-23 15:19:37",
-  "output_dir": "C:\\Users\\xss12\\Documents\\tvbox-api-backup\\ry",
+  "time": "2026-12-23 07:31:07",
+  "output_dir": "/home/runner/work/tvbox-api-backup/tvbox-api-backup/ry",
   "total": 6,
   "success": 6,
   "items": [
     {
       "name": "潇洒下载",
       "url": "https://9877.kstore.space/single.json",
-      "file": "./ry\\潇洒下载.json",
+      "file": "./ry/潇洒下载.json",
       "ok": true
     },
     {
       "name": "奇奇下载",
       "url": "http://bd.qiqiv.cn/666.json",
-      "file": "./ry\\奇奇下载.json",
+      "file": "./ry/奇奇下载.json",
       "ok": true
     },
     {
       "name": "柒豪下载",
       "url": "https://raw.gitcode.com/qihao/qihaoyyds/raw/main/版本.json",
-      "file": "./ry\\柒豪下载.json",
+      "file": "./ry/柒豪下载.json",
       "ok": true
     },
     {
       "name": "天神下载",
       "url": "https://cdn.jsdelivr.net/gh/IY-CPU/IY@main/天神小屋.png",
-      "file": "./ry\\天神下载.json",
+      "file": "./ry/天神下载.json",
       "ok": true
     },
     {
       "name": "应用市场二",
       "url": "https://cdn.jsdelivr.net/gh/woshishiq1/hipy-drpy2@main/wzxxcz/json/market.json",
-      "file": "./ry\\应用市场二.json",
+      "file": "./ry/应用市场二.json",
       "ok": true
     },
     {
       "name": "应用市场一",
       "url": "https://cdn.jsdelivr.net/gh/SimonWang911/simonwangsub@main/appupdate/appupdate.json",
-      "file": "./ry\\应用市场一.json",
+      "file": "./ry/应用市场一.json",
       "ok": true
     }
   ]
