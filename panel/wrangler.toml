@@ -1,4 +1,7 @@
 name = "tvbox-panel"
 main = "worker.js"
 compatibility_date = "2026-12-23"
-# KV 绑定在 CF 控制台该 Worker 的「设置-绑定」里添加：变量名 PANEL_KV
+
+[[kv_namespaces]]
+binding = "PANEL_KV"
+id = "72e7147c5ced461ba6afc7f295cf8169"
