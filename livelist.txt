@@ -23,10 +23,10 @@ tvlive.txt|20261223|418.3K|https://jihulab.com/mdxgh/mdxgh/-/raw/main/libs/three
 live3线.txt|20261223|58.8K|https://jihulab.com/tvbox4431737/tvbox/-/raw/main/js/live.txt|极简单仓|okhttp/3.15|
 Yoursmile.txt|20261223|112.2K|https://gh-proxy.org/https://raw.githubusercontent.com/yoursmile66/TVBox/main/live.txt|南风|okhttp/3.15|
 live4线.txt|20261223|396.7K|https://raw.githubusercontent.com/tmoom/xh/main/lib/live.txt|tmoom_xh|null|
-live.txt|20261223|58.8K|https://jihulab.com/tvbox4431737/tvbox/-/raw/main/js/live.txt|极简单仓|okhttp/3.15|
 liveEXO.txt|20261223|499.1K|https://raw.githubusercontent.com/tmoom/ttkx/main/lib/kx25.txt|ttkx|okhttp/3|
 范明线路.m3u|20261223|47.3K|https://raw.githubusercontent.com/tmoom/ttkx/main/lib/ipv6311.m3u|ttkx|okhttp/3|
 16万MV.txt|20261223|10.3M|https://raw.githubusercontent.com/tmoom/ttkx/main/lib/MTV.txt|ttkx|null|
+live.txt|20261223|58.8K|https://jihulab.com/tvbox4431737/tvbox/-/raw/main/js/live.txt|极简单仓|okhttp/3.15|
 Kimentanm.m3u|20261223|21.8K|https://ghproxy.net/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u|饭太硬|null|
 综合.php|20261216|41.9K|http://193.123.86.190:14888/TV/iptv.php|饭太硬|bingcha/1.1 (mianfeifenxiang)|
 范明明需开启V6网络.m3u|20260930|12.5K|https://nos.netease.com/ysf/3d75a78a0fc7ede372c03598d6d10367.m3u|饭太硬|null|
