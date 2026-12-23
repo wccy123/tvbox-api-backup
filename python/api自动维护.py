@@ -166,7 +166,67 @@ def main():
     if changed2:
         save_json(CFG, cfg)
     save_json(STATE, state)
+
+    # 5) 固定入口 box.json（粘性选优）+ 多仓清单 multi.json
+    try:
+        select_box()
+    except Exception as ex:
+        print(f"[box] 固定入口生成失败，跳过: {ex}")
     sys.exit(rc)
+
+
+BRAND = {"肥猫", "王二小", "老刘备", "小马", "饭太硬", "小盒子单仓", "刺桐娱乐"}
+DOMAIN = "https://your-domain.example"
+
+
+def select_box():
+    import glob
+    import shutil
+    from datetime import datetime, timezone, timedelta
+    from urllib.parse import quote
+    today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y%m%d")
+    fresh = set()
+    try:
+        for line in io.open(os.path.join(REPO, "list.txt"), encoding="utf-8"):
+            parts = line.strip().split("|")
+            if len(parts) >= 2 and parts[1] == today:
+                fresh.add(parts[0])
+    except Exception:
+        pass
+    cands = []
+    for path in glob.glob(os.path.join(REPO, "tvbox", "*.json")):
+        name = os.path.splitext(os.path.basename(path))[0]
+        if name.startswith(("_", "海量")) or os.path.basename(path) not in fresh:
+            continue
+        try:
+            data = json.load(io.open(path, encoding="utf-8"))
+        except Exception:
+            continue
+        sites = len(data.get("sites", []))
+        lives = len(data.get("lives", []))
+        if sites < 20 or not data.get("spider"):
+            continue
+        score = sites + lives * 5 + (30 if name in BRAND else 0)
+        cands.append({"name": name, "path": path, "sites": sites,
+                      "lives": lives, "score": score})
+    if not cands:
+        print("[box] 无合格候选，保留旧 box.json")
+        return
+    cands.sort(key=lambda c: -c["score"])
+    best = cands[0]
+    box_state_path = os.path.join(REPO, "tvbox", "_box_state.json")
+    box_state = load_json(box_state_path, {})
+    current = next((c for c in cands if c["name"] == box_state.get("current")), None)
+    chosen = current if current and current["score"] >= 0.6 * best["score"] else best
+    shutil.copyfile(chosen["path"], os.path.join(REPO, "box.json"))
+    save_json(box_state_path, {"current": chosen["name"],
+                               "sites": chosen["sites"], "lives": chosen["lives"],
+                               "score": chosen["score"], "date": today})
+    print(f"[box] 固定入口 -> {chosen['name']}（点播{chosen['sites']} 直播{chosen['lives']}）")
+    multi = {"urls": [{"url": f"{DOMAIN}/tvbox/{quote(c['name'])}.json",
+                       "name": c["name"]} for c in cands]}
+    save_json(os.path.join(REPO, "multi.json"), multi)
+    print(f"[box] 多仓清单 {len(cands)} 个源")
 
 
 if __name__ == "__main__":

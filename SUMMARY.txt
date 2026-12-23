@@ -1,4 +1,4 @@
-TVBox 接口抓取报告  20261223_162131
+TVBox 接口抓取报告  20261223_164100
 ==============================================================
 
 [X4更新专用接口] 
@@ -95,4 +95,29 @@ TVBox 接口抓取报告  20261223_162131
   状态: JSON
   文件: tvbox\ttkx.json
   成功URL: https://raw.githubusercontent.com/tmoom/ttkx/main/t.json
+
+[tmoom xh] okhttp/3.15
+  状态: JSON
+  文件: tvbox\tmoom_xh.json
+  成功URL: https://raw.githubusercontent.com/tmoom/xh/main/t.json
+
+[小鱼] okhttp/3.15
+  状态: JSON
+  文件: tvbox\小鱼.json
+  成功URL: https://6800.kstore.vip/fish.json
+
+[jigedos] okhttp/3.15
+  状态: JSON
+  文件: tvbox\jigedos.json
+  成功URL: https://raw.githubusercontent.com/jigedos/1024/master/jsm.json
+
+[jundie] okhttp/3.15
+  状态: JSON
+  文件: tvbox\jundie.json
+  成功URL: http://home.jundie.top:81/TVBox/yosakoi.json
+
+[极简单仓] okhttp/3.15
+  状态: JSON
+  文件: tvbox\极简单仓.json
+  成功URL: https://jihulab.com/tvbox4431737/tvbox/-/raw/main/tv.json
 

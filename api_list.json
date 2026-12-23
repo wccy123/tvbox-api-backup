@@ -81,6 +81,21 @@
     ],
     "ttkx": [
       "https://raw.githubusercontent.com/tmoom/ttkx/main/t.json"
+    ],
+    "tmoom xh": [
+      "https://raw.githubusercontent.com/tmoom/xh/main/t.json"
+    ],
+    "小鱼": [
+      "https://6800.kstore.vip/fish.json"
+    ],
+    "jigedos": [
+      "https://raw.githubusercontent.com/jigedos/1024/master/jsm.json"
+    ],
+    "jundie": [
+      "http://home.jundie.top:81/TVBox/yosakoi.json"
+    ],
+    "极简单仓": [
+      "https://jihulab.com/tvbox4431737/tvbox/-/raw/main/tv.json"
     ]
   }
 }

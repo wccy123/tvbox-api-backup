@@ -15,5 +15,10 @@ X4菠菜园.json|20261223|42.6K|https://0.12yue.de5.net/5/x4.json
 挺好多仓.json|20261223|3.0K|http://ztha.top/TVBox/GYCK.json
 小盒子多仓.json|20261223|4.3K|https://jihulab.com/z-blog/xh2/-/raw/main/t3.json
 ttkx.json|20261223|51.2K|https://raw.githubusercontent.com/tmoom/ttkx/main/t.json
+tmoom_xh.json|20261223|44.1K|https://raw.githubusercontent.com/tmoom/xh/main/t.json
+小鱼.json|20261223|27.8K|https://6800.kstore.vip/fish.json
+jigedos.json|20261223|17.9K|https://raw.githubusercontent.com/jigedos/1024/master/jsm.json
+jundie.json|20261223|26.1K|http://home.jundie.top:81/TVBox/yosakoi.json
+极简单仓.json|20261223|48.2K|https://jihulab.com/tvbox4431737/tvbox/-/raw/main/tv.json
 X4更新专用接口.json|20261112|4.4K|https://0.12yue.de5.net/0/666
 X4菠菜pro.json|20261112|68.5K|https://0.12yue.de5.net/5/x4pro.json
