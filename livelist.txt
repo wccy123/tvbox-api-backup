@@ -1,5 +1,5 @@
-Guovin.m3u|20261223|387.1K|https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/result.m3u|X4更新专用接口|null|
-综合直播.php|20261223|41.9K|http://193.123.86.190:14888/TV/iptv.php|嗷呜|bingcha/1.1 (mianfeifenxiang)|
+Guovin.m3u|20261223|387.1K|https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/result.m3u|X4菠菜pro|null|
+综合直播.php|20261223|41.9K|http://193.123.86.190:14888/TV/iptv.php|王二小|bingcha/1.1 (mianfeifenxiang)|
 虎牙一起看.m3u|20261223|183.2K|https://sub.ottiptv.cc/huyayqk.m3u|嗷呜|okHttp/Mod-1.5.0.0|
 斗鱼一起看.m3u|20261223|168.8K|https://sub.ottiptv.cc/douyuyqk.m3u|嗷呜|okHttp/Mod-1.5.0.0|
 B站直播.m3u|20261223|25.6K|https://sub.ottiptv.cc/bililive.m3u|嗷呜|okHttp/Mod-1.5.0.0|
