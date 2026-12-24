@@ -371,12 +371,33 @@ def aggregate_live():
     # 故超时放宽、只剔明确失败；本地与云端结果可能略有差异）
     from concurrent.futures import ThreadPoolExecutor
     def alive(ch):
+        # 分段级测活：拉 m3u8 -> 跟变体 -> 拉首个分片 64KB，
+        # 只探到清单头不算活（电视转圈多因分片拉不到/防盗链）
         group, name, u = ch
         try:
-            req = urllib.request.Request(u, headers={
-                "User-Agent": "okhttp/3.15", "Range": "bytes=0-1023"})
-            with urllib.request.urlopen(req, timeout=4, context=ctx) as r:
-                return r.status in (200, 206)
+            from urllib.parse import urljoin
+            def _get(url, rng=None):
+                h = {"User-Agent": "okhttp/3.15"}
+                if rng: h["Range"] = rng
+                req = urllib.request.Request(url, headers=h)
+                with urllib.request.urlopen(req, timeout=4, context=ctx) as r:
+                    return r.status, r.read(262144)
+            if ".m3u8" in u:
+                _, d = _get(u)
+                lines = [l.strip() for l in d.decode("utf-8", "ignore").splitlines()
+                         if l.strip() and not l.startswith("#")]
+                if not lines: return False
+                seg = urljoin(u, lines[0])
+                if ".m3u8" in seg:
+                    _, d = _get(seg)
+                    lines = [l.strip() for l in d.decode("utf-8", "ignore").splitlines()
+                             if l.strip() and not l.startswith("#")]
+                    if not lines: return False
+                    seg = urljoin(seg, lines[0])
+                st, data = _get(seg, "bytes=0-65535")
+                return st in (200, 206) and len(data) > 8192
+            st, data = _get(u, "bytes=0-65535")
+            return st in (200, 206) and len(data) > 8192
         except Exception:
             return False
     with ThreadPoolExecutor(max_workers=32) as ex:
