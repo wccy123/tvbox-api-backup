@@ -282,8 +282,11 @@ def aggregate_live():
         if name in BRAND:
             return 1
         return 2
-    playlists = []  # (来源名, url)
-    seen_url = set()
+    playlists = [  # 规范维护清单优先，补央视/卫视真线路
+        ("vbskycn", "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u"),
+        ("kimentanm", "https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u"),
+    ]
+    seen_url = {u for _, u in playlists}
     for path in sorted(glob.glob(os.path.join(REPO, "tvbox", "*.json")), key=rank):
         name = os.path.splitext(os.path.basename(path))[0]
         if name.startswith("_"):
@@ -377,11 +380,18 @@ def aggregate_live():
         try:
             from urllib.parse import urljoin
             def _get(url, rng=None):
-                h = {"User-Agent": "okhttp/3.15"}
-                if rng: h["Range"] = rng
-                req = urllib.request.Request(url, headers=h)
-                with urllib.request.urlopen(req, timeout=4, context=ctx) as r:
-                    return r.status, r.read(262144)
+                last = None
+                for h in ({"User-Agent": "okhttp/3.15"},
+                          {"User-Agent": "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36",
+                           "Referer": "https://www.cctv.com/"}):
+                    if rng: h = dict(h, Range=rng)
+                    try:
+                        req = urllib.request.Request(url, headers=h)
+                        with urllib.request.urlopen(req, timeout=4, context=ctx) as r:
+                            return r.status, r.read(262144)
+                    except Exception as e:
+                        last = e
+                raise last
             if ".m3u8" in u:
                 _, d = _get(u)
                 lines = [l.strip() for l in d.decode("utf-8", "ignore").splitlines()
