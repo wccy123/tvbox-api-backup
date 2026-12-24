@@ -333,7 +333,21 @@ def aggregate_live():
                     entries.append((group, a.strip(), b.strip()))
         if entries:
             ok_lists += 1
+        def _prio(e):
+            g0, n0 = e[0], e[1]
+            if any(k in g0 for k in ("小马音乐", "DJ音乐", "歌星金曲", "斗鱼", "虎牙")):
+                return 9
+            if re.match(r'(?i)CCTV[-_]?\d', n0) or "卫视" in n0 or n0.startswith(("河南", "郑州", "凤凰")):
+                return 0
+            return 1
+        entries.sort(key=_prio)
+        _group_cnt = {}
         for group, name, u in entries:
+            if _prio((group, name, u)) >= 9:
+                continue
+            if _group_cnt.get(group, 0) >= 250:
+                continue
+            _group_cnt[group] = _group_cnt.get(group, 0) + 1
             name = re.sub(r'\s+', '', name or '')
             name = re.sub(r'(?i)CCTV[-_]?(\d+)', r'CCTV\1', name)
 
@@ -397,6 +411,67 @@ def aggregate_live():
         kept = [c for c, f in zip(foreign, flags) if f]
         channels.extend(kept)
         print(f"[agg] 国外精选 {len(foreign)} -> {len(kept)} 条存活")
+
+    # 国内规范分组：按频道名归入央视/卫视/港澳台/河南本地/地方/影视等
+    # 标准分组（参考 vbskycn/iptv 分类），音乐合集/斗鱼等非电视组剔除，
+    # 国外组保持不变；分组顺序固定，央视按台号、卫视按省份排序
+    import collections
+    GROUP_ORDER=["央视","卫视","港澳台","河南本地","地方频道","新闻财经","影视剧场","综艺娱乐","体育","少儿动画","纪录科教","音乐","数字频道","其他国内"]
+    CAPS={"地方频道":220,"影视剧场":160,"综艺娱乐":80,"新闻财经":80,"纪录科教":80,"少儿动画":60,"港澳台":60,"音乐":30,"数字频道":60,"其他国内":80}
+    DROP_GROUP=("小马音乐","DJ音乐","歌星金曲","斗鱼","虎牙","一起看","看直播说明","手工绘画")
+    PROVINCES=["北京","天津","河北","山西","内蒙古","辽宁","吉林","黑龙江","上海","江苏","浙江","安徽","福建","江西","山东","河南","湖北","湖南","广东","广西","海南","重庆","四川","贵州","云南","西藏","陕西","甘肃","青海","宁夏","新疆","深圳","厦门","大湾区","东南","海峡","三沙","兵团","康巴","安多","农林","旅游","星空","东方"]
+    CCTV_DIGITAL=("风云","怀旧剧场","第一剧场","电视指南","文化精品","世界地理","兵器科技","女性时尚","央视台球","高尔夫","梨园","老故事","发现之旅","卫生健康","中国天气","放映室")
+    def classify(group,name):
+        if group.startswith("国外-"): return group
+        if any(k in group for k in DROP_GROUP): return None
+        if "8K" in name: return None
+        if name.startswith("CCTV") or name.startswith("CGTN") or "央视" in name:
+            return "数字频道" if any(k in name for k in CCTV_DIGITAL) else "央视"
+        if name.startswith("凤凰"): return "港澳台"
+        if "卫视" in name: return "卫视"
+        if name.startswith(("河南","郑州")): return "河南本地"
+        if any(k in name for k in ("少儿","动画","卡通","儿童","哈哈")): return "少儿动画"
+        if any(k in name for k in ("体育","足球","篮球","赛车","搏击","台球","高尔夫","网球","羽毛球","乒乓")): return "体育"
+        if any(k in name for k in ("纪录","科教","科学","探索","地理","历史","军事","国防","农业","农科","教育")): return "纪录科教"
+        if any(k in name for k in ("新闻","财经","经济","资讯","政法","法治")): return "新闻财经"
+        if any(k in name for k in ("电影","影院","剧场","电视剧","影视","怀旧","经典")): return "影视剧场"
+        if any(k in name for k in ("综艺","娱乐","生活","都市","时尚","美食","旅游","文旅","戏曲","曲艺")): return "综艺娱乐"
+        if any(k in name for k in ("音乐","金曲","DJ")): return "音乐"
+        if any(name.startswith(p) for p in PROVINCES): return "地方频道"
+        if any(k in group for k in ("地方","综合","IPTV","IPV4","河南")): return "地方频道"
+        if "纪录" in group: return "纪录科教"
+        if "少儿" in group: return "少儿动画"
+        if "电影" in group or "影视" in group or "剧场" in group: return "影视剧场"
+        return "其他国内"
+    def sort_key(ch):
+        g,n,u=ch
+        gi=GROUP_ORDER.index(g) if g in GROUP_ORDER else 100
+        m=re.match(r'CCTV(\d+)',n)
+        if g=="央视": return (gi, int(m.group(1)) if m else 99, n)
+        if g=="卫视":
+            pi=next((i for i,p in enumerate(PROVINCES) if n.startswith(p)),99)
+            return (gi,pi,n)
+        return (gi,0,n)
+    def regroup(channels):
+        out=[]; counts=collections.Counter()
+        canon={}
+        for g,n,u in channels:
+            if "河南" in g and not n.startswith(("河南","郑州")) and not g.startswith("国外-"):
+                n="河南"+n
+            ng=classify(g,n)
+            key=re.sub(r'(4K超高清|超高清|高清|HD)$','',n)
+            if canon.get(key,0)>=3: continue
+            canon[key]=canon.get(key,0)+1
+            if ng is None: continue
+            if counts[ng]>=CAPS.get(ng,10000): continue
+            counts[ng]+=1; out.append((ng,n,u))
+        domestic=[c for c in out if not c[0].startswith("国外-")]
+        foreign=[c for c in out if c[0].startswith("国外-")]
+        domestic.sort(key=sort_key)
+        return domestic+foreign
+    _before=len(channels)
+    channels=regroup(channels)
+    print(f"[agg] 规范分组 {_before} -> {len(channels)} 条")
 
     # 管理面板配置（可选）：环境变量 PANEL_CONFIG_URL（Actions 机密）优先，
     # 否则读本地 panel_url.txt（已 gitignore，不进仓库）
