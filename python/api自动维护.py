@@ -283,6 +283,8 @@ def aggregate_live():
             return 1
         return 2
     playlists = [  # 规范维护清单优先，补央视/卫视真线路
+        ("bestfan-cctv", "https://raw.githubusercontent.com/best-fan/iptv-sources/master/cn_cctv.m3u8"),
+        ("bestfan-province", "https://raw.githubusercontent.com/best-fan/iptv-sources/master/cn_province.m3u8"),
         ("vbskycn", "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u"),
         ("kimentanm", "https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u"),
     ]
