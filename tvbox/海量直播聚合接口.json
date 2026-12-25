@@ -1,40 +1,46 @@
 {
   "lives": [
     {
+      "name": "live",
+      "url": "http://23.224.143.163:2202/vip/ku9.txt",
+      "ua": "",
+      "source": "jigedos"
+    },
+    {
       "name": "Guovin",
       "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/result.m3u",
       "ua": "",
-      "source": "X4更新专用接口"
+      "source": "X4菠菜pro"
     },
     {
       "name": "superiptv",
       "url": "http://127.0.0.1:5266/iptv.m3u",
       "ua": "",
-      "source": "摸鱼"
+      "source": "小鱼"
     },
     {
-      "name": "Yoursmile",
-      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/yoursmile66/TVBox/main/live.txt",
+      "name": "南风直播源",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/yoursmile66/TVBox/main/live.txt",
       "ua": "okhttp/3.15",
-      "source": "南风"
+      "source": "noimank"
     },
     {
-      "name": "live",
-      "url": "https://jihulab.com/tvbox4431737/tvbox/-/raw/main/js/live.txt",
-      "ua": "okhttp/3.15",
-      "source": "极简单仓"
-    },
-    {
-      "name": "live1线",
-      "url": "http://xhztv.top/xhz/live.txt",
-      "ua": "okhttp/3.15",
-      "source": "小盒子单仓"
-    },
-    {
-      "name": "Gather「果」",
+      "name": "Kimentanm",
       "url": "https://down.nigx.cn/raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
-      "ua": "okhttp/3.8.1",
-      "source": "肥猫"
+      "ua": "",
+      "source": "王二小"
+    },
+    {
+      "name": "综合直播",
+      "url": "http://193.123.86.190:14888/TV/iptv.php",
+      "ua": "bingcha/1.1 (mianfeifenxiang) ",
+      "source": "王二小"
+    },
+    {
+      "name": "直播",
+      "url": "https://agit.ai/Yoursmile7/TVBox/raw/branch/master/live.txt",
+      "ua": "",
+      "source": "自动发现_ghproxy_单仓_"
     },
     {
       "name": "①live(EXO)",
@@ -109,16 +115,64 @@
       "source": "ttkx"
     },
     {
-      "name": "南风直播源",
-      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/yoursmile66/TVBox/main/live.txt",
+      "name": "live1线",
+      "url": "http://xhztv.top/xhz/live.txt",
       "ua": "okhttp/3.15",
-      "source": "noimank"
+      "source": "小盒子单仓"
     },
     {
-      "name": "live2线",
-      "url": "http://1.94.31.214/live/live9/dgtv.txt",
+      "name": "虎牙一起看",
+      "url": "https://sub.ottiptv.cc/huyayqk.m3u",
+      "ua": "okHttp/Mod-1.5.0.0",
+      "source": "嗷呜"
+    },
+    {
+      "name": "斗鱼一起看",
+      "url": "https://sub.ottiptv.cc/douyuyqk.m3u",
+      "ua": "okHttp/Mod-1.5.0.0",
+      "source": "嗷呜"
+    },
+    {
+      "name": "B站直播",
+      "url": "https://sub.ottiptv.cc/bililive.m3u",
+      "ua": "okHttp/Mod-1.5.0.0",
+      "source": "嗷呜"
+    },
+    {
+      "name": "YY轮播",
+      "url": "https://sub.ottiptv.cc/yylunbo.m3u",
+      "ua": "okHttp/Mod-1.5.0.0",
+      "source": "嗷呜"
+    },
+    {
+      "name": "初秋语",
+      "url": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/list.txt",
       "ua": "",
-      "source": "刺桐娱乐"
+      "source": "高天流云"
+    },
+    {
+      "name": "Ray",
+      "url": "https://github.moeyy.xyz/https://raw.githubusercontent.com/dxawi/0/main/tvlive.txt",
+      "ua": "",
+      "source": "高天流云"
+    },
+    {
+      "name": "Supprise",
+      "url": "http://gh-proxy.org/raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt",
+      "ua": "",
+      "source": "饭太硬"
+    },
+    {
+      "name": "Kimentanm1线",
+      "url": "https://ghproxy.net/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
+      "ua": "",
+      "source": "饭太硬"
+    },
+    {
+      "name": "Kimentanm2线",
+      "url": "https://gh-proxy.com/raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
+      "ua": "",
+      "source": "潇洒"
     },
     {
       "name": "咪咕",
@@ -181,76 +235,10 @@
       "source": "小马"
     },
     {
-      "name": "初秋语",
-      "url": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/list.txt",
+      "name": "live2线",
+      "url": "http://1.94.31.214/live/live9/dgtv.txt",
       "ua": "",
-      "source": "高天流云"
-    },
-    {
-      "name": "Ray",
-      "url": "https://github.moeyy.xyz/https://raw.githubusercontent.com/dxawi/0/main/tvlive.txt",
-      "ua": "",
-      "source": "高天流云"
-    },
-    {
-      "name": "live3线",
-      "url": "https://raw.githubusercontent.com/tmoom/xh/main/lib/live.txt",
-      "ua": "",
-      "source": "tmoom_xh"
-    },
-    {
-      "name": "tvlive",
-      "url": "https://jihulab.com/mdxgh/mdxgh/-/raw/main/libs/three",
-      "ua": "",
-      "source": "mdxgh"
-    },
-    {
-      "name": "live4线",
-      "url": "http://23.224.143.163:2202/vip/ku9.txt",
-      "ua": "",
-      "source": "jigedos"
-    },
-    {
-      "name": "综合直播",
-      "url": "http://193.123.86.190:14888/TV/iptv.php",
-      "ua": "bingcha/1.1 (mianfeifenxiang) ",
-      "source": "嗷呜"
-    },
-    {
-      "name": "虎牙一起看",
-      "url": "https://sub.ottiptv.cc/huyayqk.m3u",
-      "ua": "okHttp/Mod-1.5.0.0",
-      "source": "嗷呜"
-    },
-    {
-      "name": "斗鱼一起看",
-      "url": "https://sub.ottiptv.cc/douyuyqk.m3u",
-      "ua": "okHttp/Mod-1.5.0.0",
-      "source": "嗷呜"
-    },
-    {
-      "name": "B站直播",
-      "url": "https://sub.ottiptv.cc/bililive.m3u",
-      "ua": "okHttp/Mod-1.5.0.0",
-      "source": "嗷呜"
-    },
-    {
-      "name": "YY轮播",
-      "url": "https://sub.ottiptv.cc/yylunbo.m3u",
-      "ua": "okHttp/Mod-1.5.0.0",
-      "source": "嗷呜"
-    },
-    {
-      "name": "Supprise",
-      "url": "http://gh-proxy.org/raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt",
-      "ua": "",
-      "source": "饭太硬"
-    },
-    {
-      "name": "Kimentanm",
-      "url": "https://ghproxy.net/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
-      "ua": "",
-      "source": "饭太硬"
+      "source": "刺桐娱乐"
     },
     {
       "name": "肥猫",
@@ -269,6 +257,30 @@
       "url": "https://raw.liucn.cc/box/lib/tv/ipv6.m3u",
       "ua": "okhttp/3.15",
       "source": "老刘备"
+    },
+    {
+      "name": "tvlive",
+      "url": "https://jihulab.com/mdxgh/mdxgh/-/raw/main/libs/three",
+      "ua": "",
+      "source": "mdxgh"
+    },
+    {
+      "name": "live3线",
+      "url": "https://jihulab.com/tvbox4431737/tvbox/-/raw/main/js/live.txt",
+      "ua": "okhttp/3.15",
+      "source": "极简单仓"
+    },
+    {
+      "name": "Yoursmile",
+      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/yoursmile66/TVBox/main/live.txt",
+      "ua": "okhttp/3.15",
+      "source": "南风"
+    },
+    {
+      "name": "live4线",
+      "url": "https://raw.githubusercontent.com/tmoom/xh/main/lib/live.txt",
+      "ua": "",
+      "source": "tmoom_xh"
     }
   ]
 }

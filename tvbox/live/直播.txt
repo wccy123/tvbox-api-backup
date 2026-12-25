@@ -1,0 +1,3 @@
+#EXTM3U
+#EXTINF:-1 tvg-name="直播",直播
+<!DOCTYPE html><html><head><script>window.onload=function(){window.location.href="/lander"}</script></head></html>
