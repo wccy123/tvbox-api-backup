@@ -1,4 +1,4 @@
-TVBox 接口抓取报告  20261225_051040
+TVBox 接口抓取报告  20261226_051137
 ==============================================================
 
 [X4更新专用接口] 
@@ -155,4 +155,9 @@ TVBox 接口抓取报告  20261225_051040
   状态: JSON
   文件: tvbox/幸福年年.json
   成功URL: http://150.158.52.248/tgyg/bbm.json
+
+[自动发现·ghproxy（单仓）] okhttp/3.15
+  状态: JSON
+  文件: tvbox/自动发现_ghproxy_单仓_.json
+  成功URL: https://raw.githubusercontent.com//yydfys/yydf/main/XYQTVBox/xyq.json
 

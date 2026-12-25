@@ -1,14 +1,6 @@
 {
   "API_LIST": [
     [
-      "X4更新专用接口",
-      "https://0.12yue.de5.net/0/666"
-    ],
-    [
-      "X4菠菜pro",
-      "https://0.12yue.de5.net/5/x4pro.json"
-    ],
-    [
       "X4菠菜园",
       "https://0.12yue.de5.net/5/x4.json"
     ],
@@ -106,17 +98,14 @@
     "noimank": [
       "https://gitlab.com/noimank/tvbox/-/raw/main/tvbox1.json"
     ],
-    "更新专用接口": [
-      "https://0.12yue.de5.net/tvbox/更新专用接口.json"
-    ],
-    "菠菜pro": [
-      "https://0.12yue.de5.net/5/x4pro.json"
-    ],
     "南风": [
       "https://ghproxy.monkeyray.net/raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json"
     ],
     "幸福年年": [
       "http://150.158.52.248/tgyg/bbm.json"
+    ],
+    "自动发现·ghproxy（单仓）": [
+      "https://ghproxy.net/https://raw.githubusercontent.com//yydfys/yydf/main/XYQTVBox/xyq.json"
     ]
   }
 }

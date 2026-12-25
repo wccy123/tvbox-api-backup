@@ -1,7 +1,7 @@
 {
   "fails": {
-    "X4更新专用接口": 2,
-    "X4菠菜pro": 2,
+    "X4更新专用接口": 3,
+    "X4菠菜pro": 3,
     "X4菠菜园": 0,
     "X4少儿频道": 0,
     "饭太硬": 0,
@@ -22,15 +22,29 @@
     "tmoom xh": 0,
     "小鱼": 0,
     "jigedos": 0,
-    "jundie": 1,
+    "jundie": 2,
     "极简单仓": 0,
     "mdxgh": 0,
     "何诚茶锈": 0,
     "noimank": 0,
-    "更新专用接口": 2,
-    "菠菜pro": 2,
+    "更新专用接口": 3,
+    "菠菜pro": 3,
     "南风": 0,
-    "幸福年年": 0
+    "幸福年年": 0,
+    "自动发现·ghproxy（单仓）": 0
   },
-  "disabled": {}
+  "disabled": {
+    "X4更新专用接口": [
+      "https://0.12yue.de5.net/0/666"
+    ],
+    "X4菠菜pro": [
+      "https://0.12yue.de5.net/5/x4pro.json"
+    ],
+    "更新专用接口": [
+      "https://0.12yue.de5.net/tvbox/更新专用接口.json"
+    ],
+    "菠菜pro": [
+      "https://0.12yue.de5.net/5/x4pro.json"
+    ]
+  }
 }
