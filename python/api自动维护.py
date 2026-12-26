@@ -363,7 +363,7 @@ def aggregate_live():
                 continue
             if not name or (name, u) in seen_pair:
                 continue
-            if per_name.get(name, 0) >= 3:   # 同名台最多 3 条线路
+            if per_name.get(name, 0) >= 10:  # 候选放宽到10，测活后按速度+来源多样性取3
                 continue
             seen_pair.add((name, u))
             per_name[name] = per_name.get(name, 0) + 1
@@ -408,15 +408,24 @@ def aggregate_live():
                              if l.strip() and not l.startswith("#")]
                     if not lines: return False
                     seg = urljoin(seg, lines[0])
-                st, data = _get(seg, "bytes=0-65535")
-                return st in (200, 206) and len(data) > 8192
-            st, data = _get(u, "bytes=0-65535")
-            return st in (200, 206) and len(data) > 8192
+                import time as _t; _t0 = _t.time()
+                st, data = _get(seg, "bytes=0-262143")
+                if st in (200, 206) and len(data) > 8192:
+                    return len(data) / max(_t.time() - _t0, 0.01) / 1024  # KB/s
+                return 0
+            import time as _t; _t0 = _t.time()
+            st, data = _get(u, "bytes=0-262143")
+            if st in (200, 206) and len(data) > 8192:
+                return len(data) / max(_t.time() - _t0, 0.01) / 1024
+            return 0
         except Exception:
-            return False
+            return 0
+    speed = {}
     with ThreadPoolExecutor(max_workers=32) as ex:
         flags = list(ex.map(alive, channels))
     before = len(channels)
+    for c, f in zip(channels, flags):
+        if f: speed[(c[1], c[2])] = f
     channels = [c for c, f in zip(channels, flags) if f]
     print(f"[agg] 测活 {before} -> {len(channels)} 条存活")
 
@@ -488,14 +497,21 @@ def aggregate_live():
             return (gi,pi,n)
         return (gi,0,n)
     def regroup(channels):
+        # 同名台按测活速度降序，电视默认播第一条=最快；同源(/24或同主机)只取一条保多样性
+        channels=sorted(channels,key=lambda c:-speed.get((c[1],c[2]),0))
         out=[]; counts=collections.Counter()
-        canon={}
+        canon={}; canon_hosts={}
         for g,n,u in channels:
             if "河南" in g and not n.startswith(("河南","郑州")) and not g.startswith("国外-"):
                 n="河南"+n
             ng=classify(g,n)
             key=re.sub(r'(4K超高清|超高清|高清|HD)$','',n)
             if canon.get(key,0)>=3: continue
+            from urllib.parse import urlsplit as _us
+            _h=_us(u).hostname or ""
+            _hk=".".join(_h.split(".")[:3]) if re.match(r'^\d+\.\d+\.\d+\.\d+$',_h) else _h
+            if _hk in canon_hosts.setdefault(key,set()): continue
+            canon_hosts[key].add(_hk)
             canon[key]=canon.get(key,0)+1
             if ng is None: continue
             if counts[ng]>=CAPS.get(ng,10000): continue
