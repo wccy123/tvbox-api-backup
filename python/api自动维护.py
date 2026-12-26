@@ -228,6 +228,15 @@ def select_box():
     current = next((c for c in cands if c["name"] == box_state.get("current")), None)
     chosen = current if current and current["score"] >= 0.6 * best["score"] else best
     shutil.copyfile(chosen["path"], os.path.join(REPO, "box.json"))
+    # 聚合直播注入 box.json 直播列表首位：电视只填 box.json 也能看 agg
+    try:
+        _box = load_json(os.path.join(REPO, "box.json"), {})
+        _lives = [l for l in _box.get("lives", []) if "live_agg.m3u" not in (l.get("url") or "")]
+        _box["lives"] = [{"name": "聚合直播", "type": 0, "playerType": 2,
+                          "url": "https://tvbox-api-backup-3gj.pages.dev/live_agg.m3u"}] + _lives
+        save_json(os.path.join(REPO, "box.json"), _box)
+    except Exception as ex:
+        print(f"[box] 聚合直播注入跳过: {ex}")
     save_json(box_state_path, {"current": chosen["name"],
                                "sites": chosen["sites"], "lives": chosen["lives"],
                                "score": chosen["score"], "date": today})
@@ -249,6 +258,15 @@ def select_box():
                        and live_score(live_current) >= 0.6 * live_score(live_best)
                        else live_best)
         shutil.copyfile(live_chosen["path"], os.path.join(REPO, "live.json"))
+        # 聚合直播注入 live.json 直播列表首位（同 box.json，绝对地址）
+        try:
+            _live = load_json(os.path.join(REPO, "live.json"), {})
+            _llives = [l for l in _live.get("lives", []) if "live_agg.m3u" not in (l.get("url") or "")]
+            _live["lives"] = [{"name": "聚合直播", "type": 0, "playerType": 2,
+                              "url": "https://tvbox-api-backup-3gj.pages.dev/live_agg.m3u"}] + _llives
+            save_json(os.path.join(REPO, "live.json"), _live)
+        except Exception as ex:
+            print(f"[live] 聚合直播注入跳过: {ex}")
         box_state = load_json(box_state_path, {})
         box_state["live_current"] = live_chosen["name"]
         box_state["live_groups"] = live_chosen["lives"]
@@ -571,7 +589,7 @@ def aggregate_live():
             encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
     save_json(os.path.join(REPO, "agg.json"),
               {"lives": [{"name": "聚合直播", "type": 0, "playerType": 2,
-                          "url": "live_agg.m3u"}]})
+                          "url": "https://tvbox-api-backup-3gj.pages.dev/live_agg.m3u"}]})
 
     # 管理/状态页（静态，CF 托管）：统计 + 频道搜索，无控制功能
     import collections

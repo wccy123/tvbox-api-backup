@@ -912,6 +912,12 @@
   ],
   "lives": [
     {
+      "name": "聚合直播",
+      "type": 0,
+      "playerType": 2,
+      "url": "https://tvbox-api-backup-3gj.pages.dev/live_agg.m3u"
+    },
+    {
       "name": "Kimentanm",
       "type": 0,
       "url": "https://down.nigx.cn/raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",

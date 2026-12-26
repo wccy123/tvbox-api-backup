@@ -4,7 +4,7 @@
       "name": "聚合直播",
       "type": 0,
       "playerType": 2,
-      "url": "live_agg.m3u"
+      "url": "https://tvbox-api-backup-3gj.pages.dev/live_agg.m3u"
     }
   ]
 }
