@@ -461,6 +461,8 @@ def aggregate_live():
     if foreign:
         with ThreadPoolExecutor(max_workers=32) as ex:
             flags = list(ex.map(alive, foreign))
+        for c, f in zip(foreign, flags):
+            if f: speed[(c[1], c[2])] = f
         kept = [c for c, f in zip(foreign, flags) if f]
         channels.extend(kept)
         print(f"[agg] 国外精选 {len(foreign)} -> {len(kept)} 条存活")
