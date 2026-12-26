@@ -283,15 +283,15 @@ def aggregate_live():
             return 1
         return 2
     playlists = [  # 规范维护清单优先，补央视/卫视真线路
+        # 股市财经专组来源放最前防候选上限截断，只收白名单台
+        ("finance-suxuang", "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u"),
+        ("finance-migu", "https://raw.githubusercontent.com/mavin521/syiptv/main/migu.m3u"),
         ("bestfan-cctv", "https://raw.githubusercontent.com/best-fan/iptv-sources/master/cn_cctv.m3u8"),
         ("bestfan-province", "https://raw.githubusercontent.com/best-fan/iptv-sources/master/cn_province.m3u8"),
         ("bestfan-all", "https://raw.githubusercontent.com/best-fan/iptv-sources/master/cn_all.m3u8"),
         ("guovin", "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u"),
         ("vbskycn", "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u"),
         ("kimentanm", "https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u"),
-        # 股市财经专组来源：只收白名单台（见 FINANCE_NAMES），不整表并入
-        ("finance-suxuang", "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u"),
-        ("finance-migu", "https://raw.githubusercontent.com/mavin521/syiptv/main/migu.m3u"),
     ]
     FINANCE_NAMES = ("第一财经", "东方财经", "证券资讯", "财富天下",
                      "深圳财经生活", "广东经济科教", "湖北经视")
