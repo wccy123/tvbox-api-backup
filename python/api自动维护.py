@@ -289,7 +289,12 @@ def aggregate_live():
         ("guovin", "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u"),
         ("vbskycn", "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u"),
         ("kimentanm", "https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u"),
+        # 股市财经专组来源：只收白名单台（见 FINANCE_NAMES），不整表并入
+        ("finance-suxuang", "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u"),
+        ("finance-migu", "https://raw.githubusercontent.com/mavin521/syiptv/main/migu.m3u"),
     ]
+    FINANCE_NAMES = ("第一财经", "东方财经", "证券资讯", "财富天下",
+                     "深圳财经生活", "广东经济科教", "湖北经视")
     seen_url = {u for _, u in playlists}
     for path in sorted(glob.glob(os.path.join(REPO, "tvbox", "*.json")), key=rank):
         name = os.path.splitext(os.path.basename(path))[0]
@@ -344,9 +349,13 @@ def aggregate_live():
             g0, n0 = e[0], e[1]
             if any(k in g0 for k in ("小马音乐", "DJ音乐", "歌星金曲", "斗鱼", "虎牙")):
                 return 9
-            if re.match(r'(?i)CCTV[-_]?\d', n0) or "卫视" in n0 or n0.startswith(("河南", "郑州", "凤凰")):
+            if re.match(r'(?i)CCTV[-_]?\d', n0) or "卫视" in n0 or n0.startswith(("河南", "郑州", "凤凰")) \
+                    or any(k in n0 for k in ("第一财经", "东方财经", "证券资讯", "财富天下", "深圳财经生活", "广东经济科教", "湖北经视")):
                 return 0
             return 1
+        if src.startswith("finance-"):
+            entries = [e for e in entries
+                       if any(k in re.sub(r'\s+', '', e[1]) for k in FINANCE_NAMES)]
         entries.sort(key=_prio)
         _group_cnt = {}
         for group, name, u in entries:
@@ -460,7 +469,7 @@ def aggregate_live():
     # 标准分组（参考 vbskycn/iptv 分类），音乐合集/斗鱼等非电视组剔除，
     # 国外组保持不变；分组顺序固定，央视按台号、卫视按省份排序
     import collections
-    GROUP_ORDER=["央视","卫视","港澳台","河南本地","地方频道","新闻财经","影视剧场","综艺娱乐","体育","少儿动画","纪录科教","音乐","数字频道","其他国内"]
+    GROUP_ORDER=["央视","卫视","港澳台","河南本地","股市财经","地方频道","新闻财经","影视剧场","综艺娱乐","体育","少儿动画","纪录科教","音乐","数字频道","其他国内"]
     CAPS={"地方频道":220,"影视剧场":160,"综艺娱乐":80,"新闻财经":80,"纪录科教":80,"少儿动画":60,"港澳台":60,"音乐":30,"数字频道":60,"其他国内":80}
     DROP_GROUP=("小马音乐","DJ音乐","歌星金曲","斗鱼","虎牙","一起看","看直播说明","手工绘画")
     PROVINCES=["北京","天津","河北","山西","内蒙古","辽宁","吉林","黑龙江","上海","江苏","浙江","安徽","福建","江西","山东","河南","湖北","湖南","广东","广西","海南","重庆","四川","贵州","云南","西藏","陕西","甘肃","青海","宁夏","新疆","深圳","厦门","大湾区","东南","海峡","三沙","兵团","康巴","安多","农林","旅游","星空","东方"]
@@ -471,6 +480,7 @@ def aggregate_live():
         if "8K" in name: return None
         if name.startswith("CCTV") or name.startswith("CGTN") or "央视" in name:
             return "数字频道" if any(k in name for k in CCTV_DIGITAL) else "央视"
+        if any(k in name for k in ("第一财经","东方财经","证券资讯","财富天下","深圳财经生活","广东经济科教","湖北经视")): return "股市财经"
         if name.startswith("凤凰"): return "港澳台"
         if "卫视" in name: return "卫视"
         if name.startswith(("河南","郑州")): return "河南本地"
@@ -522,6 +532,12 @@ def aggregate_live():
         return domestic+foreign
     _before=len(channels)
     channels=regroup(channels)
+    # CCTV2 复制一份进股市财经专组（央视组原样保留）
+    _cctv2=[c for c in channels if c[0]=="央视" and c[1]=="CCTV2"]
+    if _cctv2:
+        _idx=max((i for i,c in enumerate(channels) if c[0]=="股市财经"),default=-1)
+        for c in _cctv2:
+            _idx+=1; channels.insert(_idx,("股市财经","CCTV2财经",c[2]))
     print(f"[agg] 规范分组 {_before} -> {len(channels)} 条")
 
     # 管理面板配置（可选）：环境变量 PANEL_CONFIG_URL（Actions 机密）优先，
