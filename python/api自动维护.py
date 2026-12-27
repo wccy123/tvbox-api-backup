@@ -32,6 +32,57 @@ APILINK_FEEDS = [
 ]
 UA = {"User-Agent": "okhttp/3.15"}
 
+# ---- 直播聚合源质量（2026-12-27）----
+# 直播间转播域名：探活只能验能不能播、快不快，验不了播的是不是这个台
+# （2026-12-26 CCTV2 第一线是 bdstatic/liveshow 转播流，内容与台名无关
+# 却因速度快排第一）。这类域名整批不进候选，不靠速度竞争。
+RELAY_HOST_MARKERS = ("bdstatic", "liveshow")
+# 运营商/官方源排序加权：同名台按 速度×权重 排第一线，权重只做
+# 小幅倾斜（最高 +25%），防“快但内容错/来路杂”压过运营商真线路，
+# 又不至于把明显慢的线顶到第一造成卡顿。
+HOST_WEIGHTS = (("txiptv", 1.25), ("miguvideo", 1.20), (".migu", 1.20),
+                ("cctv", 1.15), ("cmcc", 1.15), ("chinaunicom", 1.15),
+                ("chinatelecom", 1.15), ("189.cn", 1.15))
+# 本地河南测速版保护期：云端每日版是国外视角测速，覆盖本地版会变卡
+# （2026-12-26 实证）。本地运行写 agg_meta.json 标记，云端在保护期内
+# 不覆盖 live_agg.m3u；过期后云端恢复每日生成，清单不会无限变旧。
+LOCAL_AGG_PROTECT_HOURS = 36
+
+
+def _host_of(url):
+    from urllib.parse import urlsplit
+    return (urlsplit(url).hostname or "").lower()
+
+
+def is_relay_url(url):
+    """直播间转播域名判定（内容与台名无关，整批排除）。"""
+    h = _host_of(url)
+    return any(m in h for m in RELAY_HOST_MARKERS)
+
+
+def host_weight(url):
+    """运营商/官方源排序权重，普通源为 1.0。"""
+    h = _host_of(url)
+    for marker, w in HOST_WEIGHTS:
+        if marker in h:
+            return w
+    return 1.0
+
+
+def agg_origin():
+    """本次聚合的运行环境：GitHub Actions=云端，其余=本地。"""
+    return "cloud" if os.environ.get("GITHUB_ACTIONS") == "true" else "local"
+
+
+def local_agg_fresh(meta, now_ts):
+    """仓库现有清单是否为保护期内的本地版（云端据此决定不覆盖）。"""
+    try:
+        return (meta.get("origin") == "local"
+                and 0 <= now_ts - float(meta.get("generated_at_ts", 0))
+                < LOCAL_AGG_PROTECT_HOURS * 3600)
+    except Exception:
+        return False
+
 
 def load_json(path, default):
     try:
@@ -284,7 +335,15 @@ def aggregate_live():
     国外测活会误杀国内台，故不做存活过滤，只去重限量。"""
     import glob
     import ssl
+    import time
     import urllib.request
+    # 云端不覆盖保护期内的本地河南测速版（国外视角测速排序本地会卡）
+    if agg_origin() == "cloud":
+        _meta = load_json(os.path.join(REPO, "agg_meta.json"), {})
+        if local_agg_fresh(_meta, time.time()):
+            print(f"[agg] 本地版在 {LOCAL_AGG_PROTECT_HOURS}h 保护期内，"
+                  "云端本轮不覆盖 live_agg.m3u")
+            return
     ctx = ssl._create_unverified_context()
 
     def fetch(url):
@@ -390,7 +449,13 @@ def aggregate_live():
                 continue
             if not name or (name, u) in seen_pair:
                 continue
-            if per_name.get(name, 0) >= 10:  # 候选放宽到10，测活后按速度+来源多样性取3
+            if is_relay_url(u):  # 直播间转播：内容与台名无关，不进候选
+                continue
+            # 候选放宽到10，测活后按速度×来源权重+多样性取3；
+            # 河南本地/股市财经台候选放宽到14，加深这两组的可选线路
+            _cap = 14 if (name.startswith(("河南", "郑州"))
+                          or any(k in name for k in FINANCE_NAMES)) else 10
+            if per_name.get(name, 0) >= _cap:
                 continue
             seen_pair.add((name, u))
             per_name[name] = per_name.get(name, 0) + 1
@@ -527,8 +592,12 @@ def aggregate_live():
             return (gi,pi,n)
         return (gi,0,n)
     def regroup(channels):
-        # 同名台按测活速度降序，电视默认播第一条=最快；同源(/24或同主机)只取一条保多样性
-        channels=sorted(channels,key=lambda c:-speed.get((c[1],c[2]),0))
+        # 同名台按 测活速度×来源权重 降序，电视默认播第一条；
+        # 运营商/官方源小幅加权，防快但来路杂的线压过真线路；
+        # 同源(/24或同主机)只取一条保多样性；转播域名兜底再滤一次
+        channels=[c for c in channels if not is_relay_url(c[2])]
+        channels=sorted(channels,
+                        key=lambda c:-speed.get((c[1],c[2]),0)*host_weight(c[2]))
         out=[]; counts=collections.Counter()
         canon={}; canon_hosts={}
         for g,n,u in channels:
@@ -590,6 +659,10 @@ def aggregate_live():
     save_json(os.path.join(REPO, "agg.json"),
               {"lives": [{"name": "聚合直播", "type": 0, "playerType": 2,
                           "url": "https://tvbox-api-backup-3gj.pages.dev/live_agg.m3u"}]})
+    # 记录本轮清单来源与时间：本地版靠它获得云端保护期
+    save_json(os.path.join(REPO, "agg_meta.json"),
+              {"origin": agg_origin(), "generated_at_ts": int(time.time()),
+               "lines": len(channels)})
 
     # 管理/状态页（静态，CF 托管）：统计 + 频道搜索，无控制功能
     import collections
