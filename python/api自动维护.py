@@ -37,6 +37,10 @@ UA = {"User-Agent": "okhttp/3.15"}
 # （2026-12-26 CCTV2 第一线是 bdstatic/liveshow 转播流，内容与台名无关
 # 却因速度快排第一）。这类域名整批不进候选，不靠速度竞争。
 RELAY_HOST_MARKERS = ("bdstatic", "liveshow")
+# 单条标错源（域名整体可用、仅某条内容与台名无关，用户实测确认）：
+# cmsrict 的 G_CCTV-2-HQ 播的不是 CCTV2（2026-12-27 电视实测，
+# 同域名其他央视台未见异常），只排除这一条 URL 模式。
+BAD_URL_MARKERS = ("g_cctv-2-hq",)
 # 运营商/官方源排序加权：同名台按 速度×权重 排第一线，权重只做
 # 小幅倾斜（最高 +25%），防“快但内容错/来路杂”压过运营商真线路，
 # 又不至于把明显慢的线顶到第一造成卡顿。
@@ -57,7 +61,9 @@ def _host_of(url):
 def is_relay_url(url):
     """直播间转播域名判定（内容与台名无关，整批排除）。"""
     h = _host_of(url)
-    return any(m in h for m in RELAY_HOST_MARKERS)
+    u = (url or "").lower()
+    return (any(m in h for m in RELAY_HOST_MARKERS)
+            or any(m in u for m in BAD_URL_MARKERS))
 
 
 def host_weight(url):
