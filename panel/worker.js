@@ -145,7 +145,7 @@ fetch('/api/overview').then(function(r){return r.json()}).then(function(d){
   '<br>源头健康：清单只保留分段测活通过的线路；分组条数见概览，某组骤减说明该源头出问题'+
   '<br>成人专区：'+d.adult_count+' 个频道（令牌保护，不在主清单）';
  renderCh();renderGr();
- loglist.textContent=(d.log&&d.log.length)?d.log.join('\n'):'暂无';
+ loglist.textContent=(d.log&&d.log.length)?d.log.join('\\n'):'暂无';
 }).catch(function(e){sub.textContent='概览加载失败：'+e;});
 function renderCh(){
  if(!DATA)return;var kw=q.value.trim().toLowerCase(),g=gsel.value;
@@ -156,8 +156,8 @@ function renderCh(){
   var banned=(CFG.blacklist_names||[]).indexOf(c.name)>=0;
   return '<div class="row"><span>'+c.name+' <small>'+c.group+'</small></span>'+
   '<span class="st" style="color:'+(banned?'#c0392b':'#1a7f37')+'">'+(banned?'拉黑':'显示')+'</span>'+
-  '<button class="tgl'+(banned?'':' on')+'" title="绿=显示 红=拉黑" onclick="ban(\''+
-  c.name.replace(/'/g,"")+'\','+(!banned)+')"></button></div>';}).join('');
+  '<button class="tgl'+(banned?'':' on')+'" title="绿=显示 红=拉黑" onclick="ban(\\''+
+  c.name.replace(/'/g,"")+'\\','+(!banned)+')"></button></div>';}).join('');
 }
 q.oninput=renderCh;gsel.onchange=renderCh;
 function renderGr(){
@@ -174,7 +174,7 @@ function banGroup(name,on){
  var arr=(CFG.blacklist_groups||[]).slice();
  if(on&&arr.indexOf(name)<0)arr.push(name);
  if(!on)arr=arr.filter(function(x){return x!==name});
- CFG.blacklist_groups=arr;bg.value=arr.join('\n');save(true);
+ CFG.blacklist_groups=arr;bg.value=arr.join('\\n');save(true);
 }
 function ban(name,on){
  if(!pw.value){alert('先在上方输入面板密码');return;}
