@@ -658,6 +658,54 @@ def aggregate_live():
     except Exception as _ex:
         print(f"[agg] 成人专区跳过: {_ex}")
 
+    # 追加方向组（日本/韩国/电影）：与主清单去重的补集，单独测活，
+    # 中性组名国外-精选2/3/4，POST 面板 KV extra_m3u，与成人组共用
+    # 令牌+显隐开关（3 小时自动关）。无存活的组不入清单，不凑数。
+    try:
+        _main_urls = {c[2] for c in channels}
+        _extra = []
+        for _g, _pth, _cap in [("国外-精选2", "countries/jp", 100),
+                               ("国外-精选3", "countries/kr", 100),
+                               ("国外-精选4", "categories/movies", 200)]:
+            try:
+                _t = fetch(f"https://iptv-org.github.io/iptv/{_pth}.m3u")
+            except Exception:
+                continue
+            _n, _cnt = None, 0
+            for _line in _t.splitlines():
+                _line = _line.strip()
+                if _line.startswith("#EXTINF"):
+                    _n = _line.rsplit(",", 1)[-1].strip()
+                elif _line.startswith("http") and _n:
+                    if _line not in _main_urls and _cnt < _cap:
+                        _extra.append((_g, _n, _line)); _cnt += 1
+                    _n = None
+        if _extra:
+            _eflags = _probe(_extra, "追加组测活")
+            _ekept = []
+            for _g in ("国外-精选2", "国外-精选3", "国外-精选4"):
+                _gk = sorted([c for c, f in zip(_extra, _eflags) if f and c[0] == _g],
+                             key=lambda c: -_eflags[_extra.index(c)])[:40]
+                print(f"[agg] {_g} 存活入组 {len(_gk)} 条")
+                _ekept.extend(_gk)
+            if _ekept:
+                _m3u = "#EXTM3U\n" + "".join(
+                    f'#EXTINF:-1 group-title="{g}",{n}\n{u}\n' for g, n, u in _ekept)
+                _purl = os.environ.get("PANEL_CONFIG_URL", "").strip()
+                if not _purl:
+                    _purl = io.open(os.path.join(REPO, "panel_url.txt"), encoding="utf-8").read().strip()
+                _key = os.environ.get("ADULT_UPLOAD_KEY", "").strip()
+                if not _key:
+                    _key = io.open(os.path.join(REPO, "adult_upload_key.txt"), encoding="utf-8").read().strip()
+                _base = _purl.rsplit("/config", 1)[0]
+                _req = urllib.request.Request(_base + "/extra-upload",
+                    data=_m3u.encode("utf-8"), method="POST",
+                    headers={"x-upload-key": _key, "content-type": "text/plain", "User-Agent": "okhttp/3.15"})
+                with urllib.request.urlopen(_req, timeout=15, context=ctx) as _r:
+                    print(f"[agg] 追加组已上传面板 KV: {_r.status}")
+    except Exception as _ex:
+        print(f"[agg] 追加组跳过: {_ex}")
+
     # 国内规范分组：按频道名归入央视/卫视/港澳台/河南本地/地方/影视等
     # 标准分组（参考 vbskycn/iptv 分类），音乐合集/斗鱼等非电视组剔除，
     # 国外组保持不变；分组顺序固定，央视按台号、卫视按省份排序
