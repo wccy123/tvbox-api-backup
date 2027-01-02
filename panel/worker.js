@@ -11,6 +11,7 @@
 //       GET  /agg.m3u?token= 动态聚合清单（/agg 亦可；令牌校验，开关开时拼精选组）
 //       POST /adult-switch  成人组显隐开关（x-password 校验，开后 3 小时自动关）
 //       POST /extra-upload  聚合上传追加组清单（x-upload-key 校验，KV extra_m3u）
+//       GET  /boxdyn.json?token= 动态点播配置（令牌校验，开关开时注入精选站，站址只存 KV adult_sites）
 const PAGES = 'https://tvbox-api-backup-3gj.pages.dev';
 
 const HTML = `<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
@@ -214,7 +215,8 @@ async function token(rotate){
  if(!r.ok){tok.innerHTML='<span class="warn">失败：密码不对</span>';return;}
  const t=await r.text();
  tok.innerHTML='动态聚合链接（电视填这个，一次填好）：<code>'+location.origin+'/agg.m3u?token='+t+'</code><br>'+
-  '成人专用链接：<code>'+location.origin+'/adult?token='+t+'</code>';
+  '成人专用链接：<code>'+location.origin+'/adult?token='+t+'</code><br>'+
+  '动态点播链接（电视点播填这个）：<code>'+location.origin+'/boxdyn.json?token='+t+'</code>';
 }
 </script></body></html>`;
 
@@ -382,6 +384,25 @@ async function handle(req, env) {
     }
     return new Response(body, { headers: {
       'content-type': 'audio/x-mpegurl',
+      'cache-control': 'no-store' } });
+  }
+  if (url.pathname === '/boxdyn.json' && req.method === 'GET') {
+    const t = env.PANEL_KV ? await env.PANEL_KV.get('adult_token') : null;
+    if (!t || url.searchParams.get('token') !== t)
+      return new Response('forbidden', { status: 403 });
+    const boxR = await fetch(PAGES + '/box.json', { cf: { cacheTtl: 300 } });
+    let box;
+    try { box = await boxR.json(); } catch (e) { return new Response('box fetch fail', { status: 502 }); }
+    const st = await adultSwitch(env);
+    if (st.on) {
+      let extra = [];
+      try { extra = JSON.parse((await env.PANEL_KV.get('adult_sites')) || '[]'); } catch (e) {}
+      if (Array.isArray(extra) && extra.length) {
+        box.sites = extra.concat(box.sites || []);
+      }
+    }
+    return new Response(JSON.stringify(box), { headers: {
+      'content-type': 'application/json;charset=utf-8',
       'cache-control': 'no-store' } });
   }
   if (url.pathname === '/adult-switch' && req.method === 'POST') {
