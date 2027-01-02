@@ -366,10 +366,11 @@ def aggregate_live():
             return
     ctx = ssl._create_unverified_context()
 
-    def fetch(url):
+    def fetch(url, timeout=12):
         req = urllib.request.Request(url, headers={"User-Agent": "okhttp/3.15"})
-        with urllib.request.urlopen(req, timeout=12, context=ctx) as r:
-            return r.read().decode("utf-8", "ignore")
+        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+            # 限读 8MB：防慢源细流挂死整轮聚合（清单远小于此）
+            return r.read(8_000_000).decode("utf-8", "ignore")
 
     # 收集清单地址：首选/品牌源排前面，同名台优先保留它们的线路
     def rank(path):
@@ -562,7 +563,7 @@ def aggregate_live():
         except Exception:
             return 0
     speed = {}
-    def _probe(items, label):
+    def _probe(items, label, workers=None):
         from concurrent.futures import as_completed
         # 同一 URL 挂多个台名时只测一次，结果映射回全部条目，
         # 返回顺序与 items 一一对应，结果逻辑不变
@@ -571,8 +572,9 @@ def aggregate_live():
             uniq.setdefault(ch[2], ch)
         uitems = list(uniq.values())
         total = len(uitems); flags = [0]*total; done = 0; ok = 0; t0 = time.time(); last = 0
-        _stage(f"{label}开始：共 {len(items)} 条（去重后 {total} 个URL），并发{PROBE_WORKERS}")
-        with ThreadPoolExecutor(max_workers=PROBE_WORKERS) as ex:
+        _w = workers or PROBE_WORKERS
+        _stage(f"{label}开始：共 {len(items)} 条（去重后 {total} 个URL），并发{_w}")
+        with ThreadPoolExecutor(max_workers=_w) as ex:
             futs = {ex.submit(alive, ch): i for i, ch in enumerate(uitems)}
             for fut in as_completed(futs):
                 i = futs[fut]
@@ -594,26 +596,49 @@ def aggregate_live():
     channels = [c for c, f in zip(channels, flags) if f]
     print(f"[agg] 测活 {before} -> {len(channels)} 条存活")
 
-    # 国外精选并入同一入口（一个链接看全部）：每组取前100测活
+    # 通用 m3u 解析（国外/成人/追加组共用）：返回 [(group,name,url)]
+    def _parse_m3u(text, group):
+        out, _n = [], None
+        for _line in text.splitlines():
+            _line = _line.strip()
+            if _line.startswith("#EXTINF"):
+                _n = _line.rsplit(",", 1)[-1].strip()
+            elif _line.startswith("http") and _n:
+                out.append((group, _n, _line)); _n = None
+        return out
+
+    # 国外精选并入同一入口（一个链接看全部）：每组取前100测活。
+    # 源拉取失败时用现有 live_agg.m3u 同组线路兜底再测活，防一轮
+    # 源站故障把国外组整组刷没（2027-01-02 iptv-org.github.io
+    # 握手超时实测）。
+    _old_foreign = {}
+    try:
+        _og, _on = None, None
+        for _line in io.open(os.path.join(REPO, "live_agg.m3u"),
+                             encoding="utf-8"):
+            _line = _line.strip()
+            if _line.startswith("#EXTINF"):
+                _m = re.search(r'group-title="([^"]*)"', _line)
+                _og = _m.group(1) if _m else None
+                _on = _line.rsplit(",", 1)[-1].strip()
+            elif _line.startswith("http") and _og and _og.startswith("国外-"):
+                _old_foreign.setdefault(_og, []).append((_og, _on, _line))
+    except Exception:
+        pass
     foreign = []
     for label, pth in [("国外-新闻", "categories/news"), ("国外-美国", "countries/us"),
                        ("国外-英国", "countries/uk"), ("国外-日本", "countries/jp"),
                        ("国外-韩国", "countries/kr"), ("国外-体育", "categories/sports")]:
         try:
-            text = fetch(f"https://iptv-org.github.io/iptv/{pth}.m3u")
-        except Exception:
-            continue
-        name, cnt = None, 0
-        for line in text.splitlines():
-            line = line.strip()
-            if line.startswith("#EXTINF"):
-                name = line.rsplit(",", 1)[-1].strip()
-            elif line.startswith("http") and name and cnt < 100:
-                if (name, line) not in seen_pair:
-                    seen_pair.add((name, line))
-                    foreign.append((label, name, line))
-                    cnt += 1
-                name = None
+            _cands = _parse_m3u(fetch(f"https://iptv-org.github.io/iptv/{pth}.m3u",
+                                      timeout=10), label)[:100]
+        except Exception as _ex:
+            _cands = _old_foreign.get(label, [])
+            print(f"[agg] {label} 源拉取失败({_ex})，旧清单兜底 {len(_cands)} 条")
+        for _c in _cands:
+            if (_c[1], _c[2]) not in seen_pair:
+                seen_pair.add((_c[1], _c[2]))
+                foreign.append(_c)
     if foreign:
         _stage(f"阶段3/4 国外精选测活，候选 {len(foreign)} 条")
         flags = _probe(foreign, "国外测活")
@@ -623,88 +648,132 @@ def aggregate_live():
         channels.extend(kept)
         print(f"[agg] 国外精选 {len(foreign)} -> {len(kept)} 条存活")
 
+    def _panel_upload(path, m3u):
+        _purl = os.environ.get("PANEL_CONFIG_URL", "").strip()
+        if not _purl:
+            _purl = io.open(os.path.join(REPO, "panel_url.txt"),
+                            encoding="utf-8").read().strip()
+        _key = os.environ.get("ADULT_UPLOAD_KEY", "").strip()
+        if not _key:
+            _key = io.open(os.path.join(REPO, "adult_upload_key.txt"),
+                           encoding="utf-8").read().strip()
+        _base = _purl.rsplit("/config", 1)[0]
+        _req = urllib.request.Request(_base + path,
+            data=m3u.encode("utf-8"), method="POST",
+            headers={"x-upload-key": _key, "content-type": "text/plain",
+                     "User-Agent": "okhttp/3.15"})
+        with urllib.request.urlopen(_req, timeout=15, context=ctx) as _r:
+            return _r.status
+
     # 成人专区（专用令牌链接）：单独测活生成，不进主清单/agg.json；
     # 产物 POST 到面板 Worker 存 KV，电视带令牌访问 /adult。
-    # iptv-org xxx 分类已空，用公开成人源 adultiptv。
+    # iptv-org xxx 分类已空，用公开成人源 adultiptv（25 条，含
+    # Asian；2027-01-02 再找日本/韩国成人专源无可用公开源）。
+    # 拉取/测活全灭时不上传，保留 KV 旧清单。
     try:
-        _atext = fetch("https://raw.githubusercontent.com/iptvjs/iptvjs.github.io/main/adultiptv_all.m3u")
-        _adult, _aname = [], None
-        for _line in _atext.splitlines():
-            _line = _line.strip()
-            if _line.startswith("#EXTINF"):
-                _aname = _line.rsplit(",", 1)[-1].strip()
-            elif _line.startswith("http") and _aname:
-                _adult.append(("成人专区", _aname, _line)); _aname = None
+        _adult = _parse_m3u(fetch(
+            "https://raw.githubusercontent.com/iptvjs/iptvjs.github.io/main/adultiptv_all.m3u"),
+            "成人专区")
         if _adult:
             _aflags = _probe(_adult, "成人专区测活")
-            _akept = sorted([c for c, f in zip(_adult, _aflags) if f],
-                            key=lambda c: -_aflags[_adult.index(c)])
-            print(f"[agg] 成人专区 {len(_adult)} -> {len(_akept)} 条存活")
+            _apairs = sorted([(f, c) for c, f in zip(_adult, _aflags) if f],
+                             key=lambda x: -x[0])
+            _akept = [c for _, c in _apairs]
+            _asp = [f for f, _ in _apairs]
+            print(f"[agg] 成人专区 {len(_adult)} -> {len(_akept)} 条存活"
+                  + (f"，速度KB/s 最慢{min(_asp):.0f}/中位{sorted(_asp)[len(_asp)//2]:.0f}/最快{max(_asp):.0f}"
+                     if _asp else ""))
             if _akept:
                 _m3u = "#EXTM3U\n" + "".join(
                     f'#EXTINF:-1 group-title="{g}",{n}\n{u}\n' for g, n, u in _akept)
-                _purl = os.environ.get("PANEL_CONFIG_URL", "").strip()
-                if not _purl:
-                    _purl = io.open(os.path.join(REPO, "panel_url.txt"), encoding="utf-8").read().strip()
-                _key = os.environ.get("ADULT_UPLOAD_KEY", "").strip()
-                if not _key:
-                    _key = io.open(os.path.join(REPO, "adult_upload_key.txt"), encoding="utf-8").read().strip()
-                _base = _purl.rsplit("/config", 1)[0]
-                _req = urllib.request.Request(_base + "/adult-upload",
-                    data=_m3u.encode("utf-8"), method="POST",
-                    headers={"x-upload-key": _key, "content-type": "text/plain", "User-Agent": "okhttp/3.15"})
-                with urllib.request.urlopen(_req, timeout=15, context=ctx) as _r:
-                    print(f"[agg] 成人专区已上传面板 KV: {_r.status}")
+                print(f"[agg] 成人专区已上传面板 KV: {_panel_upload('/adult-upload', _m3u)}")
     except Exception as _ex:
-        print(f"[agg] 成人专区跳过: {_ex}")
+        print(f"[agg] 成人专区跳过（保留 KV 旧清单）: {_ex}")
 
-    # 追加方向组（日本/韩国/电影）：与主清单去重的补集，单独测活，
-    # 中性组名国外-精选2/3/4，POST 面板 KV extra_m3u，与成人组共用
-    # 令牌+显隐开关（3 小时自动关）。无存活的组不入清单，不凑数。
+    # 追加方向组（日本/韩国/电影）：中性组名国外-精选2/3/4，POST
+    # 面板 KV extra_m3u，与成人组共用令牌+显隐开关（3 小时自动关）。
+    # 2027-01-02 扩源修复：旧版只取 iptv-org 前 100/200 条且剔除
+    # 主清单存活线，剩下的恰是主清单已测死的线，精选2/3 因此全灭
+    # 空组、精选4 云端存活河南转圈。新版：多源全量候选（iptv-org
+    # 国家+语言全量、iptv-org 仓库 streams 原始流、Free-TV 国家
+    # 清单），与主清单允许重叠（优先能播，重叠线正是已验证能播
+    # 的线），组内按 URL 去重；分段测活后取每组前 60 低并发(8)
+    # 复测速度，按复测速度排序并设速度门槛（电影>=120KB/s、
+    # 日韩>=80KB/s，达标不足 8 条时按速度补足 8 条），同名最多
+    # 2 条，每组上限 40。无存活的组不入清单，不凑数；全灭不上传
+    # 保留 KV 旧清单。
     try:
-        _main_urls = {c[2] for c in channels}
+        _extra_sources = [
+            ("国外-精选2", [
+                "https://iptv-org.github.io/iptv/countries/jp.m3u",
+                "https://iptv-org.github.io/iptv/languages/jpn.m3u",
+                "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/jp.m3u",
+                "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_japan.m3u8",
+            ], 80),
+            ("国外-精选3", [
+                "https://iptv-org.github.io/iptv/countries/kr.m3u",
+                "https://iptv-org.github.io/iptv/languages/kor.m3u",
+                "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/kr.m3u",
+                "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_korea.m3u8",
+            ], 80),
+            ("国外-精选4", [
+                "https://iptv-org.github.io/iptv/categories/movies.m3u",
+            ], 120),
+        ]
         _extra = []
-        for _g, _pth, _cap in [("国外-精选2", "countries/jp", 100),
-                               ("国外-精选3", "countries/kr", 100),
-                               ("国外-精选4", "categories/movies", 200)]:
-            try:
-                _t = fetch(f"https://iptv-org.github.io/iptv/{_pth}.m3u")
-            except Exception:
-                continue
-            _n, _cnt = None, 0
-            for _line in _t.splitlines():
-                _line = _line.strip()
-                if _line.startswith("#EXTINF"):
-                    _n = _line.rsplit(",", 1)[-1].strip()
-                elif _line.startswith("http") and _n:
-                    if _line not in _main_urls and _cnt < _cap:
-                        _extra.append((_g, _n, _line)); _cnt += 1
-                    _n = None
+        for _g, _urls, _floor in _extra_sources:
+            _seen_u = set()
+            for _u in _urls:
+                try:
+                    _cands = _parse_m3u(fetch(_u, timeout=10), _g)
+                except Exception as _ex:
+                    print(f"[agg] {_g} 源拉取失败 {_u}: {_ex}")
+                    continue
+                _new = 0
+                for _c in _cands:
+                    if _c[2] not in _seen_u:
+                        _seen_u.add(_c[2]); _extra.append(_c); _new += 1
+                print(f"[agg] {_g} 源 {_u.rsplit('/', 1)[-1]} 候选 {_new} 条")
         if _extra:
             _eflags = _probe(_extra, "追加组测活")
             _ekept = []
-            for _g in ("国外-精选2", "国外-精选3", "国外-精选4"):
-                _gk = sorted([c for c, f in zip(_extra, _eflags) if f and c[0] == _g],
-                             key=lambda c: -_eflags[_extra.index(c)])[:40]
-                print(f"[agg] {_g} 存活入组 {len(_gk)} 条")
-                _ekept.extend(_gk)
+            for _g, _urls, _floor in _extra_sources:
+                _alive = sorted([(f, c) for c, f in zip(_extra, _eflags)
+                                 if f and c[0] == _g], key=lambda x: -x[0])
+                _cand_n = sum(1 for c in _extra if c[0] == _g)
+                # 低并发复测前 60：并发 64 的速度被带宽争抢压低且
+                # 不稳，复测速度才接近电视单播体感，治转圈选线
+                _top = [c for _, c in _alive[:60]]
+                _rpairs = []
+                if _top:
+                    _rflags = _probe(_top, f"{_g}复测", workers=8)
+                    _rpairs = sorted([(f, c) for c, f in zip(_top, _rflags) if f],
+                                     key=lambda x: -x[0])
+                _good = [(f, c) for f, c in _rpairs if f >= _floor]
+                _sel = _good if len(_good) >= 8 else _rpairs[:8]
+                _gk, _name_cnt = [], {}
+                for _f, _c in _sel:
+                    if _name_cnt.get(_c[1], 0) >= 2:
+                        continue
+                    _name_cnt[_c[1]] = _name_cnt.get(_c[1], 0) + 1
+                    _gk.append((_f, _c))
+                    if len(_gk) >= 40:
+                        break
+                _gsp = [f for f, _ in _gk]
+                print(f"[agg] {_g} 候选{_cand_n} 首测存活{len(_alive)} "
+                      f"复测存活{len(_rpairs)} 达标(>={_floor}KB/s){len(_good)} "
+                      f"入组{len(_gk)}"
+                      + (f"，复测速度KB/s 最慢{min(_gsp):.0f}/中位{sorted(_gsp)[len(_gsp)//2]:.0f}/最快{max(_gsp):.0f}"
+                         if _gsp else ""))
+                _ekept.extend(c for _, c in _gk)
             if _ekept:
                 _m3u = "#EXTM3U\n" + "".join(
                     f'#EXTINF:-1 group-title="{g}",{n}\n{u}\n' for g, n, u in _ekept)
-                _purl = os.environ.get("PANEL_CONFIG_URL", "").strip()
-                if not _purl:
-                    _purl = io.open(os.path.join(REPO, "panel_url.txt"), encoding="utf-8").read().strip()
-                _key = os.environ.get("ADULT_UPLOAD_KEY", "").strip()
-                if not _key:
-                    _key = io.open(os.path.join(REPO, "adult_upload_key.txt"), encoding="utf-8").read().strip()
-                _base = _purl.rsplit("/config", 1)[0]
-                _req = urllib.request.Request(_base + "/extra-upload",
-                    data=_m3u.encode("utf-8"), method="POST",
-                    headers={"x-upload-key": _key, "content-type": "text/plain", "User-Agent": "okhttp/3.15"})
-                with urllib.request.urlopen(_req, timeout=15, context=ctx) as _r:
-                    print(f"[agg] 追加组已上传面板 KV: {_r.status}")
+                print(f"[agg] 追加组已上传面板 KV: {_panel_upload('/extra-upload', _m3u)}")
+            else:
+                print("[agg] 追加组全灭，不上传，保留 KV 旧清单")
     except Exception as _ex:
-        print(f"[agg] 追加组跳过: {_ex}")
+        print(f"[agg] 追加组跳过（保留 KV 旧清单）: {_ex}")
 
     # 国内规范分组：按频道名归入央视/卫视/港澳台/河南本地/地方/影视等
     # 标准分组（参考 vbskycn/iptv 分类），音乐合集/斗鱼等非电视组剔除，
