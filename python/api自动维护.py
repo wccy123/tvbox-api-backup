@@ -51,6 +51,10 @@ HOST_WEIGHTS = (("txiptv", 1.25), ("miguvideo", 1.20), (".migu", 1.20),
 # （2026-12-26 实证）。本地运行写 agg_meta.json 标记，云端在保护期内
 # 不覆盖 live_agg.m3u；过期后云端恢复每日生成，清单不会无限变旧。
 LOCAL_AGG_PROTECT_HOURS = 36
+# 测活并发（2027-01-01 提速：32->64）。测活绝大部分时间在等死源
+# 超时/慢源回数据，属等待型负载，加并发近线性缩短；代价是同主机
+# 并发命中变多、速度测量受带宽争抢影响变大，排序只作相对参考。
+PROBE_WORKERS = 64
 
 
 def _host_of(url):
@@ -73,6 +77,16 @@ def host_weight(url):
         if marker in h:
             return w
     return 1.0
+
+
+def _probe_no_retry(exc):
+    """测活换 UA 重试无意义的失败：超时/DNS 失败/连接拒绝与 UA
+    无关，换第二组头只会再等一遍（死源原最长 2x4s，现 4s）。
+    防盗链拒绝是 HTTP 状态码（如 403），不在此列，仍走重试。"""
+    import socket
+    reason = getattr(exc, "reason", exc)
+    return isinstance(reason, (socket.timeout, TimeoutError,
+                               socket.gaierror, ConnectionRefusedError))
 
 
 def agg_origin():
@@ -394,14 +408,36 @@ def aggregate_live():
                 seen_url.add(url)
                 playlists.append((name, url))
 
+    _t_start = time.time()
+    def _stage(msg):
+        print(f"[agg] {msg}（已耗时 {time.time()-_t_start:.0f}s）", flush=True)
+    _stage(f"阶段1/4 收集直播清单，共 {len(playlists)} 份待拉取")
+    # 清单并发拉取（2027-01-01 提速：原串行，死清单每份等满 12s
+    # 超时）；拉完仍按原顺序逐份处理，候选顺序/每台上限/4000 截断
+    # 结果与串行版一致，只是死清单的等待互相重叠。
+    from concurrent.futures import ThreadPoolExecutor as _FetchPool
+    from concurrent.futures import as_completed as _fetch_done
+    _texts = [None] * len(playlists)
+    _fetched = 0
+    with _FetchPool(max_workers=16) as _pool:
+        _futs = {_pool.submit(fetch, u): i
+                 for i, (_, u) in enumerate(playlists)}
+        for _fut in _fetch_done(_futs):
+            try:
+                _texts[_futs[_fut]] = _fut.result()
+            except Exception:
+                pass
+            _fetched += 1
+            if _fetched % 10 == 0 or _fetched == len(playlists):
+                _stage(f"收集清单拉取 {_fetched}/{len(playlists)}"
+                       f"（{100*_fetched//len(playlists)}%）")
     channels = []          # (group, name, url)
     seen_pair = set()
     per_name = {}
     ok_lists = 0
-    for src, url in playlists:
-        try:
-            text = fetch(url)
-        except Exception:
+    for _pi, (src, url) in enumerate(playlists, 1):
+        text = _texts[_pi - 1]
+        if text is None:
             continue
         entries = []
         if "#EXTM3U" in text[:200] or "#EXTINF" in text:
@@ -492,6 +528,13 @@ def aggregate_live():
                         with urllib.request.urlopen(req, timeout=4, context=ctx) as r:
                             return r.status, r.read(262144)
                     except Exception as e:
+                        # 超时/DNS/拒绝与 UA 无关，不换头重试（死源
+                        # 最长等待 8s->4s）；403 等防盗链拒绝仍重试。
+                        # timeout=4 是单次连接/读空闲超时而非总时长，
+                        # 再缩短省时有限（并发64下每条只省约1/64），
+                        # 却会误杀慢源与云端国外视角，故保持 4s。
+                        if _probe_no_retry(e):
+                            raise
                         last = e
                 raise last
             if ".m3u8" in u:
@@ -519,8 +562,32 @@ def aggregate_live():
         except Exception:
             return 0
     speed = {}
-    with ThreadPoolExecutor(max_workers=32) as ex:
-        flags = list(ex.map(alive, channels))
+    def _probe(items, label):
+        from concurrent.futures import as_completed
+        # 同一 URL 挂多个台名时只测一次，结果映射回全部条目，
+        # 返回顺序与 items 一一对应，结果逻辑不变
+        uniq = {}
+        for ch in items:
+            uniq.setdefault(ch[2], ch)
+        uitems = list(uniq.values())
+        total = len(uitems); flags = [0]*total; done = 0; ok = 0; t0 = time.time(); last = 0
+        _stage(f"{label}开始：共 {len(items)} 条（去重后 {total} 个URL），并发{PROBE_WORKERS}")
+        with ThreadPoolExecutor(max_workers=PROBE_WORKERS) as ex:
+            futs = {ex.submit(alive, ch): i for i, ch in enumerate(uitems)}
+            for fut in as_completed(futs):
+                i = futs[fut]
+                try: flags[i] = fut.result()
+                except Exception: flags[i] = 0
+                done += 1; ok += 1 if flags[i] else 0
+                now = time.time()
+                if done == total or now - last >= 5:
+                    last = now; el = now - t0
+                    eta = el/done*(total-done) if done else 0
+                    print(f"[agg] {label} {100*done//max(total,1)}% 已测 {done}/{total} 存活 {ok} 耗时 {el:.0f}s 预计剩余 {eta:.0f}s", flush=True)
+        by_url = {ch[2]: f for ch, f in zip(uitems, flags)}
+        return [by_url[ch[2]] for ch in items]
+    _stage(f"阶段2/4 国内线路测活，候选 {len(channels)} 条")
+    flags = _probe(channels, "测活")
     before = len(channels)
     for c, f in zip(channels, flags):
         if f: speed[(c[1], c[2])] = f
@@ -548,13 +615,48 @@ def aggregate_live():
                     cnt += 1
                 name = None
     if foreign:
-        with ThreadPoolExecutor(max_workers=32) as ex:
-            flags = list(ex.map(alive, foreign))
+        _stage(f"阶段3/4 国外精选测活，候选 {len(foreign)} 条")
+        flags = _probe(foreign, "国外测活")
         for c, f in zip(foreign, flags):
             if f: speed[(c[1], c[2])] = f
         kept = [c for c, f in zip(foreign, flags) if f]
         channels.extend(kept)
         print(f"[agg] 国外精选 {len(foreign)} -> {len(kept)} 条存活")
+
+    # 成人专区（专用令牌链接）：单独测活生成，不进主清单/agg.json；
+    # 产物 POST 到面板 Worker 存 KV，电视带令牌访问 /adult。
+    # iptv-org xxx 分类已空，用公开成人源 adultiptv。
+    try:
+        _atext = fetch("https://raw.githubusercontent.com/iptvjs/iptvjs.github.io/main/adultiptv_all.m3u")
+        _adult, _aname = [], None
+        for _line in _atext.splitlines():
+            _line = _line.strip()
+            if _line.startswith("#EXTINF"):
+                _aname = _line.rsplit(",", 1)[-1].strip()
+            elif _line.startswith("http") and _aname:
+                _adult.append(("成人专区", _aname, _line)); _aname = None
+        if _adult:
+            _aflags = _probe(_adult, "成人专区测活")
+            _akept = sorted([c for c, f in zip(_adult, _aflags) if f],
+                            key=lambda c: -_aflags[_adult.index(c)])
+            print(f"[agg] 成人专区 {len(_adult)} -> {len(_akept)} 条存活")
+            if _akept:
+                _m3u = "#EXTM3U\n" + "".join(
+                    f'#EXTINF:-1 group-title="{g}",{n}\n{u}\n' for g, n, u in _akept)
+                _purl = os.environ.get("PANEL_CONFIG_URL", "").strip()
+                if not _purl:
+                    _purl = io.open(os.path.join(REPO, "panel_url.txt"), encoding="utf-8").read().strip()
+                _key = os.environ.get("ADULT_UPLOAD_KEY", "").strip()
+                if not _key:
+                    _key = io.open(os.path.join(REPO, "adult_upload_key.txt"), encoding="utf-8").read().strip()
+                _base = _purl.rsplit("/config", 1)[0]
+                _req = urllib.request.Request(_base + "/adult-upload",
+                    data=_m3u.encode("utf-8"), method="POST",
+                    headers={"x-upload-key": _key, "content-type": "text/plain", "User-Agent": "okhttp/3.15"})
+                with urllib.request.urlopen(_req, timeout=15, context=ctx) as _r:
+                    print(f"[agg] 成人专区已上传面板 KV: {_r.status}")
+    except Exception as _ex:
+        print(f"[agg] 成人专区跳过: {_ex}")
 
     # 国内规范分组：按频道名归入央视/卫视/港澳台/河南本地/地方/影视等
     # 标准分组（参考 vbskycn/iptv 分类），音乐合集/斗鱼等非电视组剔除，
@@ -625,6 +727,7 @@ def aggregate_live():
         foreign=[c for c in out if c[0].startswith("国外-")]
         domestic.sort(key=sort_key)
         return domestic+foreign
+    _stage("阶段4/4 规范分组排序并写出清单")
     _before=len(channels)
     channels=regroup(channels)
     # CCTV2 复制一份进股市财经专组（央视组原样保留）
@@ -692,7 +795,7 @@ def aggregate_live():
             "document.getElementById('r').innerHTML=N.filter(n=>n.includes(q)).slice(0,200).join('<br>')}"
             "</script></body></html>")
     io.open(os.path.join(REPO, "agg.html"), "w", encoding="utf-8").write(html)
-    print(f"[agg] 直播聚合 {ok_lists} 份清单 -> {len(channels)} 条频道线路")
+    print(f"[agg] 直播聚合完成：{ok_lists} 份清单 -> {len(channels)} 条频道线路，总耗时 {time.time()-_t_start:.0f}s", flush=True)
 
 
 if __name__ == "__main__":

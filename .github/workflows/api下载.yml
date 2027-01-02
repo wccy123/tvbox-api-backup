@@ -52,6 +52,7 @@ jobs:
           VOD_WORKERS: "6"
           VOD_BUDGET: "1200"
           PANEL_CONFIG_URL: ${{ secrets.PANEL_CONFIG_URL }}
+          ADULT_UPLOAD_KEY: ${{ secrets.ADULT_UPLOAD_KEY }}
 
       - name: 提交产物
         if: always()
