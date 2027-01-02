@@ -398,7 +398,7 @@ async function handle(req, env) {
       let extra = [];
       try { extra = JSON.parse((await env.PANEL_KV.get('adult_sites')) || '[]'); } catch (e) {}
       if (Array.isArray(extra) && extra.length) {
-        box.sites = extra.concat(box.sites || []);
+        box.sites = (box.sites || []).concat(extra);
       }
     }
     return new Response(JSON.stringify(box), { headers: {
